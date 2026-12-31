@@ -1,4 +1,4 @@
-# Mega-Sena: consulta e gerador de jogos
+# Mega-Sena: gerador de jogos e histórico
 
 ![Quadro com os 60 números da Mega-Sena e quantas vezes cada um saiu, ao lado de dois jogos gerados](docs/images/apresentacao.png)
 
