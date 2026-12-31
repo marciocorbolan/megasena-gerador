@@ -44,11 +44,19 @@ automática do histórico, e a página pede para escolher o arquivo `dados/megas
 
 ## Atualizar os resultados
 
+O site se atualiza sozinho uma vez por dia, de manhã cedo, pelo workflow "Atualiza o site" do GitHub Actions. Para
+atualizar na hora, abra a aba **Actions** do repositório, escolha esse workflow e clique em **Run workflow**.
+
+O workflow não faz commits: os resultados novos vão só para o site, e o `dados/megasena.csv` do repositório pode ficar
+mais antigo. Para atualizá-lo no seu computador:
+
 ```bash
 python3 baixar_historico.py
 ```
 
-Baixa da API da Caixa só os concursos que ainda não estão em `dados/megasena.csv`. Depois, recarregue a página.
+O script baixa só os concursos que ainda não estão no arquivo. Ele usa a API da Caixa e, se ela recusar o acesso (como
+acontece no GitHub Actions), uma [API pública alternativa](https://loteriascaixa-api.herokuapp.com/api/megasena/latest),
+que não é oficial.
 
 ## Refazer a análise estatística
 
