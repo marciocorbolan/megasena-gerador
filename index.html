@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mega-Sena: consulta e jogos</title>
+<style>
+:root { color-scheme: light dark; --fundo: light-dark(#f4f6f5, #141917); --caixa: light-dark(#fff, #1d2421);
+  --texto: light-dark(#1b2420, #e6ece9); --suave: light-dark(#586660, #9daca5); --borda: light-dark(#d3dbd7, #35403b);
+  --verde: light-dark(#17734a, #4dbb88); --sobre: light-dark(#fff, #10201a); }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 960px; padding: 24px 16px 48px; background: var(--fundo); color: var(--texto);
+  font: 16px/1.5 system-ui, sans-serif; }
+h1 { font-size: 1.6rem; margin: 0; }
+h2 { font-size: 1.2rem; margin: 0 0 4px; }
+section { background: var(--caixa); border: 1px solid var(--borda); border-radius: 8px; padding: 20px; margin-top: 20px; }
+p { margin: 4px 0 12px; }
+.suave { color: var(--suave); font-size: .9rem; }
+.erro { color: light-dark(#b3261e, #ff9b92); }
+.campos { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.campos label { display: grid; gap: 4px; font-size: .9rem; }
+[hidden] { display: none !important; }
+fieldset { border: 0; padding: 0; margin: 0; }
+legend { padding: 0; font-size: .9rem; margin-bottom: 4px; }
+input, button, select { font: inherit; padding: 8px 10px; border: 1px solid var(--borda); border-radius: 6px;
+  background: var(--fundo); color: var(--texto); }
+input[type=number] { width: 9rem; }
+#sequencia { flex: 1 1 260px; min-width: 0; }
+button { cursor: pointer; }
+button.principal { background: var(--verde); border-color: var(--verde); color: var(--sobre); font-weight: 600; }
+:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+#volante { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin: 16px 0; }
+#volante button { padding: 4px 0; line-height: 1.2; font-weight: 600; min-width: 0; }
+#volante small { display: block; font-weight: 400; font-size: .7rem; color: var(--suave); }
+#volante [aria-pressed=true], #volante [aria-pressed=true] small { background: var(--verde); color: var(--sobre); }
+.rolagem { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--borda); vertical-align: top; }
+summary { cursor: pointer; color: var(--verde); }
+.datas { max-height: 220px; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 2px 12px; font-size: .85rem; margin-top: 8px; min-width: 200px; }
+.listaJogos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.jogo { border: 1px solid var(--borda); border-radius: 8px; padding: 14px 16px; }
+.jogo header { display: flex; justify-content: space-between; align-items: center; }
+.jogo header button { padding: 4px 10px; font-size: .9rem; }
+.bolas { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.nivel { display: inline-block; padding: 0 8px; border: 1px solid currentColor; border-radius: 10px; font-weight: 600; margin-right: 4px; }
+.nivel.baixa { color: var(--verde); }
+.nivel.alta { color: light-dark(#8a5200, #f0b35c); }
+.bola { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 600;
+  border: 2px solid var(--verde); }
+.bola.mais { background: var(--verde); color: var(--sobre); }
+.analise { margin: 0; font-size: .9rem; }
+.analise p { margin: 2px 0; }
+.alerta { color: light-dark(#8a5200, #f0b35c); }
+#volante .fora { border: 2px solid light-dark(#8a5200, #f0b35c); }
+h3 { font-size: 1.05rem; margin: 20px 0 4px; }
+.grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 20px; margin-top: 8px; }
+.grade p { margin: 0; }
+.inteiro { grid-column: 1 / -1; }
+.solto { display: contents; }
+.campo { display: grid; gap: 4px; align-content: start; font-size: .9rem; }
+.campo input, .campo select { width: 100%; font-size: 1rem; height: 42px; }
+.mesAno { display: grid; grid-template-columns: 3fr 2fr; gap: 6px; }
+#modos { margin-top: 0; gap: 12px; }
+.modo { display: flex; gap: 10px; align-items: start; padding: 12px; border: 1px solid var(--borda); border-radius: 8px; cursor: pointer; }
+.modo:has(:checked) { border-color: var(--verde); box-shadow: inset 0 0 0 1px var(--verde); }
+.modo input { margin: 5px 0 0; flex: none; accent-color: var(--verde); }
+.modo strong, .modo .suave { display: block; }
+#gerador h3 { margin-top: 20px; }
+#gerar { margin: 20px 0 8px; padding: 10px 28px; }
+#grupos { border-top: 1px solid var(--borda); padding-top: 16px; }
+#grupos:empty { display: none; }
+@media (max-width: 700px) { .grade { grid-template-columns: 1fr; } }
+#entenda details { border-bottom: 1px solid var(--borda); padding: 10px 0; }
+#entenda summary { font-weight: 600; }
+#entenda p { max-width: 70ch; margin: 8px 0; }
+</style>
+</head>
+<body>
+<h1>Mega-Sena: consulta e jogos</h1>
+<p id="situacao" class="suave" role="status">Carregando o histórico…</p>
+<label id="escolha" hidden>Para continuar, escolha o arquivo <code>megasena.csv</code>, que está na pasta <code>dados</code>:
+  <input type="file" id="arquivo" accept=".csv"></label>
+
+<main id="conteudo" hidden>
+<section>
+  <h2>Período</h2>
+  <p class="suave">Escolha quais concursos usar na consulta e na análise dos jogos. O mês inicial e o final entram na conta. Em “Gerar jogos”, você pode trocar essas datas sem mudar as daqui.</p>
+  <div class="campos">
+    <fieldset><legend>De</legend>
+      <select id="deMes" aria-label="Mês inicial"></select> <select id="deAno" aria-label="Ano inicial"></select></fieldset>
+    <fieldset><legend>Até</legend>
+      <select id="ateMes" aria-label="Mês final"></select> <select id="ateAno" aria-label="Ano final"></select></fieldset>
+    <button type="button" id="tudo">Usar todo o histórico</button>
+  </div>
+  <p id="resumoPeriodo" style="margin:12px 0 0" role="status"></p>
+</section>
+
+<div id="analises">
+<section>
+  <h2>Consultar números</h2>
+  <p class="suave">Veja quantas vezes e em que datas cada número saiu. Digite de 1 a 20 números ou clique neles no quadro abaixo, que mostra quantas vezes cada um saiu no período.</p>
+  <form id="consulta" class="campos">
+    <input id="sequencia" aria-label="Números para consultar" placeholder="Ex.: 05 12 23 34 45 56" autocomplete="off">
+    <button class="principal">Consultar</button>
+    <button type="button" id="limpar">Limpar</button>
+  </form>
+  <p id="faixaNormal" class="suave" style="margin:12px 0 0"></p>
+  <div id="volante"></div>
+  <div id="resultado" aria-live="polite"></div>
+</section>
+
+<section>
+  <h2>Gerar jogos</h2>
+  <form id="gerador">
+    <h3>Escolha dos números</h3>
+    <div class="grade">
+      <div class="grade inteiro" id="modos" role="radiogroup" aria-label="Modo">
+        <label class="modo"><input type="radio" name="modo" value="mais">
+          <span><strong>Mais sorteados</strong><span class="suave">Escolhe ao acaso só entre os números que mais saíram no intervalo de datas.</span></span></label>
+        <label class="modo"><input type="radio" name="modo" value="menos">
+          <span><strong>Menos sorteados</strong><span class="suave">Escolhe ao acaso só entre os números que menos saíram no intervalo de datas.</span></span></label>
+        <label class="modo"><input type="radio" name="modo" value="sorteados" checked>
+          <span><strong>Mais e menos sorteados</strong><span class="suave">Mistura os dois grupos: você define quantos números vêm dos mais sorteados, e o resto vem dos menos sorteados.</span></span></label>
+        <label class="modo"><input type="radio" name="modo" value="apostados">
+          <span><strong>Menos apostados pelas pessoas</strong><span class="suave">Escolhe ao acaso só entre os números que menos gente joga, estimados com todo o histórico. Se ganhar, você tende a dividir o prêmio com menos gente.</span></span></label>
+        <label class="modo"><input type="radio" name="modo" value="aleatorio">
+          <span><strong>Aleatório puro</strong><span class="suave">Escolhe ao acaso entre todos os 60 números, como a Surpresinha da lotérica.</span></span></label>
+      </div>
+      <p class="suave inteiro">Nenhum modo aumenta a chance de acertar. O que aumenta é fazer mais jogos ou marcar mais números, e as duas coisas custam mais.</p>
+      <div class="solto"><fieldset id="intervalo" class="solto">
+        <div class="campo" role="group" aria-label="Início do intervalo"><span>Contar sorteios de</span>
+          <div class="mesAno"><select id="gerDeMes" aria-label="Mês"></select><select id="gerDeAno" aria-label="Ano"></select></div></div>
+        <div class="campo" role="group" aria-label="Fim do intervalo"><span>Até</span>
+          <div class="mesAno"><select id="gerAteMes" aria-label="Mês"></select><select id="gerAteAno" aria-label="Ano"></select></div></div>
+      </fieldset></div>
+      <label class="campo"><span>Escolher entre quantos números</span>
+        <input type="number" id="tamanhoGrupo" min="1" max="30" value="15" required aria-describedby="ajudaGrupo">
+        <span id="ajudaGrupo" class="suave"></span></label>
+    </div>
+    <h3>Jogos</h3>
+    <div class="grade">
+      <label class="campo"><span>Quantidade de jogos</span>
+        <input type="number" id="qtdJogos" min="1" max="100" value="5" required></label>
+      <label class="campo"><span>Números por jogo</span>
+        <input type="number" id="tamanho" min="6" max="20" value="6" required></label>
+      <label class="campo"><span>Quantos dos mais sorteados</span>
+        <input type="number" id="qtdMais" min="0" max="20" value="3" required aria-describedby="ajudaMais">
+        <span id="ajudaMais" class="suave"></span></label>
+    </div>
+    <div class="grade" style="margin-top:16px">
+      <label class="campo"><span>Preço da aposta de 6 números (R$)</span>
+        <input type="number" id="precoGerador" min="0.01" step="0.01" value="6" required aria-describedby="ajudaPreco">
+        <span id="ajudaPreco" class="suave">Preço em dezembro de 2026. Mude se a Caixa reajustar.</span></label>
+    </div>
+    <button class="principal" id="gerar">Gerar jogos</button>
+  </form>
+  <p id="grupos" class="suave" style="margin-top:12px"></p>
+  <div id="jogos" aria-live="polite"></div>
+</section>
+</div>
+
+<section id="entenda">
+  <h2>Entenda os números</h2>
+  <p class="suave">Conclusões de uma análise dos concursos 1 a 3099 (até 15/12/2026). Este texto não muda com o período escolhido.</p>
+  <details><summary>Qual é a chance de ganhar?</summary>
+    <p>Com uma aposta de 6 números, a chance é de 1 em 50.063.860 para a sena, 1 em 154.518 para a quina e 1 em 2.332 para a quadra.
+      Ela vem da regra do jogo (6 números sorteados entre 60) e vale para qualquer combinação, até 1-2-3-4-5-6.</p>
+    <p>Para aumentar a chance, só fazendo mais jogos diferentes ou marcando mais números. O gasto sobe na mesma proporção.</p></details>
+  <details><summary>Um número que não sai há muito tempo está para sair?</summary>
+    <p>Não. Um sorteio não influencia o outro: um número que não sai há 40 concursos não fica "devendo". Nos testes, jogar sempre nos
+      números há mais tempo sem sair não foi melhor que escolher ao acaso.</p></details>
+  <details><summary>Alguma estratégia funcionou?</summary>
+    <p>Nenhuma se destacou com clareza. Simulamos um jogo de 6 números em 2.999 concursos, usando em cada um só os resultados anteriores
+      a ele. Por puro acaso, a média esperada é de 0,600 acerto por jogo, e é comum variar entre 0,575 e 0,625.</p>
+    <div class="rolagem"><table><thead><tr><th>Números escolhidos</th><th>Média de acertos por jogo</th></tr></thead><tbody>
+      <tr><td>Mais sorteados nos 50 concursos anteriores</td><td>0,625</td></tr>
+      <tr><td>Mais sorteados desde o início</td><td>0,602</td></tr>
+      <tr><td>Há mais tempo sem sair</td><td>0,582</td></tr><tr><td>Ao acaso</td><td>0,577</td></tr>
+      <tr><td>Menos sorteados desde o início</td><td>0,570</td></tr></tbody></table></div>
+    <p>O melhor resultado ficou no limite do que o acaso produz. Só os menos sorteados ficaram um pouco abaixo dessa faixa; veja a
+      próxima pergunta.</p></details>
+  <details><summary>O sorteio é mesmo aleatório?</summary>
+    <p>Quase tudo indica que sim, mas há uma dúvida. A diferença entre os números mais e menos sorteados é maior que o normal: em
+      sorteios perfeitamente aleatórios, uma diferença assim apareceria em cerca de 3 a cada 1.000 históricos como este.</p>
+    <p>Além disso, os 15 números que menos saíram entre o fim de 2008 e agosto de 2018 continuaram saindo menos depois: média de 0,553
+      acerto por jogo, contra 0,600 esperado. Já os 15 que mais saíram tiveram 0,620, o que pode ser só acaso. De 1996 a 2008, os
+      números favorecidos eram outros.</p>
+    <p>Pode ser um pequeno defeito físico nas bolas ou no globo, ou só coincidência: ao fazer muitas comparações, alguma tende a se
+      destacar. Mesmo que seja real, o efeito é pequeno, e a chance da sena continuaria sendo de 1 em dezenas de milhões.</p></details>
+  <details><summary>Por que evitar os números mais apostados?</summary>
+    <p>Porque o prêmio é dividido entre os ganhadores. Com o mesmo volume de apostas, quando saíram números muito apostados houve 2,2
+      ganhadores da sena para cada 1 de quando saíram números pouco apostados.</p>
+    <p>Os mais apostados são 13, 5, 7, 3, 10, 17, 9 e 12, comuns em datas e tidos como "da sorte". Os menos apostados são 50, 40, 41, 31,
+      30, 52, 51 e 59. Evitar os mais apostados não aumenta a chance de ganhar, mas tende a aumentar a sua parte do prêmio.</p></details>
+  <details><summary>Vale a pena como investimento?</summary>
+    <p>Não. De cada R$ 100 apostados, cerca de R$ 33 voltaram em prêmios, nos concursos em que a Caixa informa o total apostado. Na média,
+      quem joga perde dinheiro.</p></details>
+</section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const doisDigitos = n => String(n).padStart(2, '0');
+const TODOS = Array.from({ length: 60 }, (_, i) => i + 1);
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro',
+  'novembro', 'dezembro'];
+const CAMPOS_DO_MODO = {
+  mais: ['intervalo', 'tamanhoGrupo'],
+  menos: ['intervalo', 'tamanhoGrupo'],
+  sorteados: ['intervalo', 'tamanhoGrupo', 'qtdMais'],
+  apostados: ['tamanhoGrupo'],
+  aleatorio: []
+};
+const COMBINACOES = 50063860;
+const CHANCE_QUADRA = 21465 / COMBINACOES;
+const DICA_POPULARIDADE = 'Popularidade é uma estimativa de quanto as pessoas apostam nesses números. Quando é baixa, a chance de ganhar é a mesma, mas o prêmio tende a ser dividido com menos gente.';
+let popularidade = []; // [n - 1]: efeito do número n nas apostas (logaritmo)
+let somasPopularidade = []; // popularidade média das dezenas de cada concurso, em ordem crescente
+let precoAposta = 6;
+let historico = []; // todos os concursos do CSV
+let concursos = []; // só os do período escolhido
+
+function criar(tag, texto, classe) {
+  const e = document.createElement(tag);
+  if (texto !== undefined) e.textContent = texto;
+  if (classe) e.className = classe;
+  return e;
+}
+
+function lerCsv(texto) {
+  const [cabecalho, ...linhas] = texto.replace(/^\uFEFF/, '').trim().split(/\r?\n/).map(l => l.split(','));
+  const coluna = nome => {
+    const i = cabecalho.indexOf(nome);
+    if (i < 0) throw new Error(`o CSV não tem a coluna "${nome}"`);
+    return i;
+  };
+  const cConcurso = coluna('concurso'), cData = coluna('data');
+  const cQuadras = coluna('ganhadores_quadra'), cArrecadacao = coluna('arrecadacao');
+  const cSena = coluna('ganhadores_sena'), cQuina = coluna('ganhadores_quina');
+  const cPremios = ['sena', 'quina', 'quadra'].map(f => coluna('premio_' + f));
+  const cDezenas = [1, 2, 3, 4, 5, 6].map(i => coluna('d' + i));
+  const lidos = linhas.map((l, i) => {
+    const dezenas = cDezenas.map(c => Number(l[c]));
+    if (new Set(dezenas).size !== 6 || !dezenas.every(d => Number.isInteger(d) && d >= 1 && d <= 60))
+      throw new Error(`dezenas inválidas na linha ${i + 2}`);
+    const [, mes, ano] = l[cData].split('/').map(Number);
+    if (!(mes >= 1 && mes <= 12 && ano)) throw new Error(`data inválida na linha ${i + 2}`);
+    return { numero: Number(l[cConcurso]), data: l[cData], anoMes: ano * 12 + mes - 1, dezenas,
+      quadras: Number(l[cQuadras]), arrecadacao: Number(l[cArrecadacao]),
+      ganhadoresSena: Number(l[cSena]), ganhadoresQuina: Number(l[cQuina]),
+      premioSena: Number(l[cPremios[0]]), premioQuina: Number(l[cPremios[1]]), premioQuadra: Number(l[cPremios[2]]) };
+  });
+  if (!lidos.length) throw new Error('o CSV está vazio');
+  return lidos.sort((a, b) => a.numero - b.numero);
+}
+
+function iniciar(texto) {
+  historico = lerCsv(texto);
+  popularidade = calcularPopularidade(historico);
+  somasPopularidade = historico.map(c => popularidadeMedia(c.dezenas)).sort((a, b) => a - b);
+  const ultimo = historico.at(-1);
+  $('situacao').className = 'suave';
+  $('situacao').textContent = `${historico.length.toLocaleString('pt-BR')} concursos carregados. O último é o ${ultimo.numero}, de ${ultimo.data} ` +
+    `(${ultimo.dezenas.map(doisDigitos).join(' ')}).`;
+  $('escolha').hidden = true;
+  $('conteudo').hidden = false;
+  const anoInicial = Math.floor(historico[0].anoMes / 12), anoFinal = Math.floor(ultimo.anoMes / 12);
+  for (const lado of ['de', 'ate', 'gerDe', 'gerAte']) {
+    $(lado + 'Mes').replaceChildren(...MESES.map((nome, i) => new Option(nome, i)));
+    $(lado + 'Ano').replaceChildren(...Array.from({ length: anoFinal - anoInicial + 1 }, (_, i) => new Option(anoInicial + i)));
+  }
+  mudarPreco($('precoGerador')); // o navegador pode ter restaurado um preço digitado antes
+  usarTudo();
+  trocarModo();
+}
+
+function usarTudo() {
+  escolherMes('de', historico[0].anoMes);
+  escolherMes('ate', historico.at(-1).anoMes);
+  aplicarPeriodo();
+}
+
+function escolherMes(lado, anoMes) {
+  $(lado + 'Mes').value = anoMes % 12;
+  $(lado + 'Ano').value = Math.floor(anoMes / 12);
+}
+
+function lerIntervalo(ladoInicial, ladoFinal) {
+  const [de, ate] = [ladoInicial, ladoFinal].map(lado => Number($(lado + 'Ano').value) * 12 + Number($(lado + 'Mes').value));
+  return { de, ate, lista: historico.filter(c => c.anoMes >= de && c.anoMes <= ate) };
+}
+
+function explicarVazio(de, ate) {
+  return de > ate ? 'O mês inicial está depois do mês final.' : 'Não há concursos nesse período.';
+}
+
+function aplicarPeriodo() {
+  const { de, ate, lista } = lerIntervalo('de', 'ate');
+  concursos = lista;
+  const resumo = $('resumoPeriodo');
+  $('analises').hidden = !concursos.length;
+  resumo.className = concursos.length ? '' : 'erro';
+  if (!concursos.length) {
+    resumo.textContent = explicarVazio(de, ate);
+    return;
+  }
+  const primeiro = concursos[0], ultimo = concursos.at(-1);
+  resumo.textContent = `${concursos.length.toLocaleString('pt-BR')} concurso${concursos.length > 1 ? 's' : ''} no período: ` +
+    `do ${primeiro.numero} (${primeiro.data}) ao ${ultimo.numero} (${ultimo.data}).`;
+  // O intervalo do gerador acompanha o período; depois pode ser alterado só nele.
+  escolherMes('gerDe', de);
+  escolherMes('gerAte', ate);
+  montarVolante();
+  consultar(extrairNumeros($('sequencia').value));
+  mostrarGrupos();
+}
+
+function montarVolante() {
+  const [minimo, maximo] = faixaNormal(concursos.length);
+  let fora = 0;
+  $('volante').replaceChildren(...TODOS.map(n => {
+    const b = criar('button', doisDigitos(n));
+    const vezes = concursos.filter(c => c.dezenas.includes(n)).length;
+    b.type = 'button';
+    b.dataset.numero = n;
+    const desvio = vezes > maximo ? '▲' : vezes < minimo ? '▼' : '';
+    if (desvio) { fora++; b.className = 'fora'; }
+    b.append(criar('small', `${vezes}${desvio && ' ' + desvio}`));
+    b.setAttribute('aria-label', `${n}, saiu ${vezes} vezes` +
+      (desvio && (desvio === '▲' ? ', acima da faixa normal' : ', abaixo da faixa normal')));
+    b.setAttribute('aria-pressed', 'false');
+    b.onclick = () => {
+      const atuais = extrairNumeros($('sequencia').value);
+      consultar(atuais.includes(n) ? atuais.filter(x => x !== n) : [...atuais, n]);
+    };
+    return b;
+  }));
+  const esperado = (concursos.length / 10).toLocaleString('pt-BR', { maximumFractionDigits: concursos.length < 1000 ? 1 : 0 });
+  $('faixaNormal').textContent = `Neste período, o esperado é cada número sair cerca de ${esperado} vezes, e o normal vai de ${minimo} a ${maximo}. ` +
+    `▲ saiu mais que o normal; ▼ saiu menos. ${fora === 0 ? 'Nenhum está' : fora === 1 ? 'Há 1' : `Há ${fora}`} fora dessa faixa, ` +
+    'e até 3 costumam ficar fora só por acaso.';
+}
+
+// Faixa que contém pelo menos 95% dos casos na binomial(n, 1/10).
+function faixaNormal(n) {
+  let p = 0.9 ** n, acumulada = 0, minimo = -1;
+  for (let k = 0; k <= n; k++) {
+    acumulada += p;
+    if (minimo < 0 && acumulada >= 0.025) minimo = k;
+    if (acumulada >= 0.975) return [minimo, k];
+    p *= (n - k) / (k + 1) / 9;
+  }
+  return [Math.max(minimo, 0), n];
+}
+
+function extrairNumeros(texto) {
+  return [...new Set((texto.match(/\d+/g) || []).map(Number))];
+}
+
+function mostrarErro(destino, mensagem) {
+  destino.replaceChildren(criar('p', mensagem, 'erro'));
+}
+
+function consultar(numeros) {
+  numeros = [...numeros].sort((a, b) => a - b);
+  $('sequencia').value = numeros.map(doisDigitos).join(' ');
+  document.querySelectorAll('#volante button').forEach(b =>
+    b.setAttribute('aria-pressed', numeros.includes(Number(b.dataset.numero))));
+  const saida = $('resultado');
+  if (!numeros.length) return saida.replaceChildren();
+  const invalidos = numeros.filter(n => n < 1 || n > 60);
+  if (invalidos.length) return mostrarErro(saida, `Use só números de 1 a 60. Não valem: ${invalidos.join(', ')}.`);
+  if (numeros.length > 20) return mostrarErro(saida, 'Informe no máximo 20 números.');
+
+  const tabela = criar('table');
+  const topo = tabela.createTHead().insertRow();
+  ['Número', 'Vezes que saiu', 'Última vez', 'Concursos desde a última vez', 'Datas'].forEach(t => topo.append(criar('th', t)));
+  const corpo = tabela.createTBody();
+  for (const n of numeros) {
+    const saidas = concursos.filter(c => c.dezenas.includes(n)).reverse();
+    const linha = corpo.insertRow();
+    const atraso = saidas.length ? concursos.length - 1 - concursos.indexOf(saidas[0]) : concursos.length;
+    [doisDigitos(n), saidas.length, saidas[0]?.data ?? 'não saiu', atraso].forEach(v => linha.append(criar('td', v)));
+    const detalhes = criar('details');
+    const datas = criar('div', undefined, 'datas');
+    datas.append(...saidas.map(c => criar('span', `${c.data} (${c.numero})`)));
+    detalhes.append(criar('summary', saidas.length > 1 ? `Ver as ${saidas.length} datas` : 'Ver a data'), datas);
+    linha.insertCell().append(saidas.length ? detalhes : '–');
+  }
+  const rolagem = criar('div', undefined, 'rolagem');
+  rolagem.append(tabela);
+  saida.replaceChildren(rolagem);
+  if (numeros.length >= 6) {
+    const titulo = criar('h3', 'Análise do jogo');
+    saida.append(titulo, analisarJogo(numeros), criar('p', DICA_POPULARIDADE, 'suave'), ...criarSimulador(numeros));
+  } else {
+    saida.append(criar('p', 'Informe 6 ou mais números para ver também a análise do jogo e quanto ele teria ganhado.', 'suave'));
+  }
+  if (numeros.length > 1) saida.append(...sairamJuntos(numeros));
+}
+
+function popularidadeMedia(jogo) {
+  return jogo.reduce((soma, n) => soma + popularidade[n - 1], 0) / jogo.length;
+}
+
+function descreverPopularidade(jogo) {
+  const media = popularidadeMedia(jogo);
+  const abaixo = somasPopularidade.filter(v => v < media).length / somasPopularidade.length;
+  const porcento = v => v > 0.99 ? 'mais de 99%' : `${Math.round(v * 100)}%`;
+  if (abaixo < 1 / 3) return { nivel: 'baixa', texto: `menos apostado que ${porcento(1 - abaixo)} dos jogos já sorteados` };
+  if (abaixo > 2 / 3) return { nivel: 'alta', texto: `mais apostado que ${porcento(abaixo)} dos jogos já sorteados` };
+  return { nivel: 'média', texto: 'nem muito nem pouco apostado' };
+}
+
+// Maior sequência n, n + passo, n + 2 × passo... Com colunas definido, a cada passo o número muda essa quantidade de colunas no volante.
+function maiorLinha(jogo, passo, colunas) {
+  const coluna = n => (n - 1) % 10;
+  let melhor = [];
+  for (const inicio of jogo) {
+    const linha = [inicio];
+    for (let n = inicio + passo; jogo.includes(n); n += passo) {
+      if (colunas !== undefined && coluna(n) - coluna(n - passo) !== colunas) break;
+      linha.push(n);
+    }
+    if (linha.length > melhor.length) melhor = linha;
+  }
+  return melhor;
+}
+
+function alertasDePadrao(jogo) {
+  const alertas = [];
+  if (jogo.every(n => n <= 31)) alertas.push('todos os números vão até 31, e muita gente joga datas.');
+  if (jogo.length > 6) return alertas; // em jogos maiores, linhas e sequências aparecem naturalmente
+  const passo = jogo[1] - jogo[0];
+  if (jogo.every((n, i) => i === 0 || n - jogo[i - 1] === passo))
+    return [...alertas, `os números vão de ${passo} em ${passo}, um padrão que outras pessoas também podem escolher.`];
+  const listar = linha => linha.map(doisDigitos).join(' ');
+  const seguidos = maiorLinha(jogo, 1), coluna = maiorLinha(jogo, 10);
+  const diagonal = [maiorLinha(jogo, 11, 1), maiorLinha(jogo, 9, -1)].sort((a, b) => b.length - a.length)[0];
+  if (seguidos.length >= 3) alertas.push(`tem números seguidos: ${listar(seguidos)}.`);
+  if (coluna.length >= 3) alertas.push(`forma uma coluna no volante: ${listar(coluna)}.`);
+  if (diagonal.length >= 3) alertas.push(`forma uma diagonal no volante: ${listar(diagonal)}.`);
+  return alertas;
+}
+
+function descreverHistorico(jogo) {
+  const acertos = concursos.map(c => c.dezenas.filter(d => jogo.includes(d)).length);
+  const maximo = Math.max(...acertos);
+  const vezes = acertos.filter(a => a === maximo).length;
+  if (maximo === 6) return `Teria acertado a sena: ${concursos.filter((_, i) => acertos[i] === 6).map(c => `${c.data} (${c.numero})`).join(', ')}.`;
+  return `No período, teria feito no máximo ${maximo} acerto${maximo === 1 ? '' : 's'}, em ${vezes} concurso${vezes > 1 ? 's' : ''}.`;
+}
+
+const numeroBr = v => v.toLocaleString('pt-BR');
+const reais = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+// Um jogo com mais de 6 números custa o mesmo que todas as apostas de 6 que ele contém.
+function criarCusto(apostas) {
+  const custo = criar('strong', reais(apostas * precoAposta), 'custo');
+  custo.dataset.apostas = apostas;
+  return custo;
+}
+
+// O preço aparece no gerador e no simulador: mudar um atualiza o outro e todos os custos da tela.
+function mudarPreco(campo) {
+  if (!(campo.valueAsNumber > 0)) return;
+  precoAposta = campo.valueAsNumber;
+  for (const id of ['precoGerador', 'preco']) if ($(id) && $(id) !== campo) $(id).value = precoAposta;
+  document.querySelectorAll('.custo').forEach(c => { c.textContent = reais(c.dataset.apostas * precoAposta); });
+  $('saldo')?.atualizar();
+}
+
+// Chance de acertar exatamente 6, 5 ou 4 números com um jogo do tamanho informado.
+function chancesDoJogo(tamanho) {
+  return [['sena', 6], ['quina', 5], ['quadra', 4]].map(([nome, acertos]) =>
+    [nome, COMBINACOES / (combinar(tamanho, acertos) * combinar(60 - tamanho, 6 - acertos))]);
+}
+
+function descreverChances(tamanho) {
+  return chancesDoJogo(tamanho).map(([nome, umEm]) =>
+    `${nome}, 1 em ${umEm < 10 ? umEm.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) : numeroBr(Math.round(umEm))}`).join('; ');
+}
+
+function analisarJogo(jogo) {
+  const caixa = criar('div', undefined, 'analise');
+  const { nivel, texto } = descreverPopularidade(jogo);
+  const popular = criar('p', 'Popularidade ');
+  popular.append(criar('span', nivel, `nivel ${nivel}`), texto);
+  const custo = criar('p', 'Custo: ');
+  custo.append(criarCusto(combinar(jogo.length, 6)));
+  caixa.append(custo, criar('p', `Chance: ${descreverChances(jogo.length)}.`), popular, criar('p', descreverHistorico(jogo), 'suave'),
+    ...alertasDePadrao(jogo).map(a => criar('p', `Atenção: ${a}`, 'alerta')));
+  return caixa;
+}
+
+function combinar(n, k) {
+  if (k > n) return 0;
+  let total = 1;
+  for (let i = 1; i <= k; i++) total = total * (n - k + i) / i;
+  return total;
+}
+
+// Resultado de ter feito o mesmo jogo em todos os concursos do período.
+function simular(jogo) {
+  const faixas = [
+    { nome: 'Sena', acertos: 6, ganhadores: 'ganhadoresSena', premio: 'premioSena' },
+    { nome: 'Quina', acertos: 5, ganhadores: 'ganhadoresQuina', premio: 'premioQuina' },
+    { nome: 'Quadra', acertos: 4, ganhadores: 'quadras', premio: 'premioQuadra' }
+  ].map(f => ({ ...f, concursos: 0, premiadas: 0, valor: 0, semValor: 0 }));
+  for (const c of concursos) {
+    const acertos = c.dezenas.filter(d => jogo.includes(d)).length;
+    for (const f of faixas) {
+      // Um jogo com mais de 6 números contém várias apostas simples, e cada uma premia separadamente.
+      const premiadas = combinar(acertos, f.acertos) * combinar(jogo.length - acertos, 6 - f.acertos);
+      if (!premiadas) continue;
+      f.concursos++;
+      f.premiadas += premiadas;
+      // O valor da faixa é fixo: as apostas do jogo entram na divisão com os ganhadores da época.
+      if (c[f.ganhadores] > 0) f.valor += c[f.premio] * c[f.ganhadores] * premiadas / (c[f.ganhadores] + premiadas);
+      else f.semValor += 1;
+    }
+  }
+  return { faixas, apostas: concursos.length * combinar(jogo.length, 6) };
+}
+
+function criarSimulador(jogo) {
+  const { faixas, apostas } = simular(jogo);
+  const rotulo = criar('label', 'Preço da aposta de 6 números (R$) ');
+  const preco = criar('input');
+  Object.assign(preco, { type: 'number', min: '0.01', step: '0.01', value: precoAposta, id: 'preco' });
+  rotulo.append(preco);
+
+  const tabela = criar('table');
+  const topo = tabela.createTHead().insertRow();
+  ['Prêmio', 'Concursos em que ganharia', 'Prêmios recebidos', 'Valor recebido'].forEach(x => topo.append(criar('th', x)));
+  const corpo = tabela.createTBody();
+  for (const f of faixas) {
+    const linha = corpo.insertRow();
+    [f.nome, f.concursos, f.premiadas.toLocaleString('pt-BR'), f.semValor ? `${reais(f.valor)} + acumulado*` : reais(f.valor)]
+      .forEach(v => linha.append(criar('td', v)));
+  }
+  const rolagem = criar('div', undefined, 'rolagem');
+  rolagem.append(tabela);
+
+  const recebido = faixas.reduce((soma, f) => soma + f.valor, 0);
+  const saldo = criar('p');
+  saldo.id = 'saldo';
+  const atualizar = () => {
+    if (!(preco.valueAsNumber > 0)) return saldo.replaceChildren('Informe o preço da aposta para ver o saldo.');
+    const gasto = apostas * precoAposta;
+    saldo.replaceChildren(`Gasto: ${reais(gasto)}. Recebido: ${reais(recebido)}. Saldo: `, criar('strong', reais(recebido - gasto)), '.');
+  };
+  saldo.atualizar = atualizar;
+  preco.oninput = () => { mudarPreco(preco); atualizar(); };
+  atualizar();
+
+  const saida = [criar('h3', 'E se eu tivesse jogado sempre isso?'),
+    criar('p', `Resultado se você tivesse feito este jogo nos ${concursos.length.toLocaleString('pt-BR')} concursos do período` +
+      (jogo.length > 6 ? `. Cada jogo de ${jogo.length} números equivale a ${combinar(jogo.length, 6).toLocaleString('pt-BR')} apostas de 6 e pode ganhar mais de um prêmio no mesmo concurso.` : '.')),
+    rotulo, rolagem, saldo];
+  if (faixas.some(f => f.semValor))
+    saida.push(criar('p', '* Ninguém ganhou esse prêmio na época e ele acumulou. Você teria recebido esse valor, mas ele não consta no histórico, então ficou fora do saldo.', 'alerta'));
+  saida.push(criar('p', 'É uma aproximação: o gasto usa o mesmo preço em todos os concursos, embora a aposta já tenha custado menos, e os prêmios não têm correção pela inflação.', 'suave'));
+  return saida;
+}
+
+function sairamJuntos(numeros) {
+  const comAcertos = concursos.map(c => ({ c, acertos: c.dezenas.filter(d => numeros.includes(d)) }));
+  const maximo = Math.max(...comAcertos.map(x => x.acertos.length));
+  const titulo = criar('h3', 'Saíram juntos');
+  if (maximo < 2) return [titulo, criar('p', 'Esses números não saíram no mesmo concurso neste período.')];
+  const melhores = comAcertos.filter(x => x.acertos.length === maximo).reverse();
+  const lista = criar('div', undefined, 'datas');
+  lista.style.gridTemplateColumns = 'repeat(auto-fill, minmax(260px, 1fr))';
+  lista.append(...melhores.map(x =>
+    criar('span', `${x.c.data} (${x.c.numero}): ${x.acertos.map(doisDigitos).join(' ')}`)));
+  return [titulo, criar('p', `No máximo, ${maximo} destes ${numeros.length} números saíram no mesmo concurso. Isso aconteceu ` +
+    `${melhores.length} ${melhores.length > 1 ? 'vezes' : 'vez'}:`), lista];
+}
+
+function separarGrupos(lista, tamanhoGrupo) {
+  const vezes = new Map(TODOS.map(n => [n, 0]));
+  lista.forEach(c => c.dezenas.forEach(d => vezes.set(d, vezes.get(d) + 1)));
+  const ordem = [...TODOS].sort((a, b) => vezes.get(b) - vezes.get(a) || a - b);
+  return { mais: ordem.slice(0, tamanhoGrupo), menos: ordem.slice(-tamanhoGrupo).reverse(), vezes };
+}
+
+// Mesmo método de popularidade() em analisar.py: regressão do log de (quadras / quadras esperadas) nas dezenas sorteadas.
+function calcularPopularidade(lista) {
+  // A API traz R$ 0,01 no concurso 994; o piso descarta valores assim.
+  const dados = lista.filter(c => c.arrecadacao > 1000 && c.quadras > 0);
+  const mediana = v => {
+    const o = [...v].sort((a, b) => a - b), m = o.length >> 1;
+    return o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2;
+  };
+  // Custo por aposta estimado pela mediana móvel: absorve as mudanças de preço sem supor valores.
+  const custo = dados.map(c => c.arrecadacao * CHANCE_QUADRA / c.quadras);
+  const y = custo.map((v, i) => Math.log(mediana(custo.slice(Math.max(0, i - 20), i + 21)) / v));
+  const media = y.reduce((a, b) => a + b, 0) / y.length;
+  const m = TODOS.map((_, i) => TODOS.map((_, j) => i === j ? 1 : 0).concat(0));
+  dados.forEach((c, k) => c.dezenas.forEach(i => {
+    m[i - 1][60] += y[k] - media;
+    c.dezenas.forEach(j => m[i - 1][j - 1]++);
+  }));
+  // Gauss-Jordan; a matriz é simétrica positiva definida, então não precisa de pivoteamento.
+  for (let i = 0; i < 60; i++) for (let r = 0; r < 60; r++) {
+    if (r === i) continue;
+    const f = m[r][i] / m[i][i];
+    for (let k = i; k <= 60; k++) m[r][k] -= f * m[i][k];
+  }
+  return m.map((linha, i) => linha[60] / linha[i]);
+}
+
+function menosApostados(tamanhoGrupo) {
+  return [...TODOS].sort((a, b) => popularidade[a - 1] - popularidade[b - 1]).slice(0, tamanhoGrupo);
+}
+
+function modoEscolhido() {
+  return document.querySelector('input[name=modo]:checked').value;
+}
+
+function trocarModo() {
+  const modo = modoEscolhido();
+  for (const id of CAMPOS_DO_MODO.sorteados) {
+    const usado = CAMPOS_DO_MODO[modo].includes(id);
+    $(id).disabled = !usado; // desabilitado, um campo escondido não bloqueia o formulário
+    $(id).parentElement.hidden = !usado;
+  }
+  mostrarAjudaMais();
+  mostrarGrupos();
+}
+
+function mostrarAjudaGrupo(modo) {
+  const n = $('tamanhoGrupo').valueAsNumber;
+  const plural = n > 1;
+  const os = plural ? `os ${n} números` : 'o número';
+  const textos = {
+    mais: `Usa só ${os} que mais ${plural ? 'saíram' : 'saiu'} no intervalo.`,
+    menos: `Usa só ${os} que menos ${plural ? 'saíram' : 'saiu'} no intervalo.`,
+    sorteados: plural ? `Usa os ${n} que mais saíram e os ${n} que menos saíram.` : 'Usa o que mais saiu e o que menos saiu.',
+    apostados: `Usa só ${os} que as pessoas menos jogam.`
+  };
+  $('ajudaGrupo').textContent = $('tamanhoGrupo').checkValidity() ? textos[modo] ?? '' : 'Informe um número inteiro de 1 a 30.';
+}
+
+function mostrarAjudaMais() {
+  const resto = $('tamanho').valueAsNumber - $('qtdMais').valueAsNumber;
+  $('ajudaMais').textContent = resto > 1 ? `Os outros ${resto} vêm dos menos sorteados.` : resto === 1 ? 'O outro vem dos menos sorteados.'
+    : resto === 0 ? 'Nenhum vem dos menos sorteados.' : resto < 0 ? 'Não pode passar de "Números por jogo".' : '';
+}
+
+function mostrarGrupos() {
+  $('jogos').replaceChildren();
+  $('grupos').replaceChildren();
+  const modo = modoEscolhido();
+  mostrarAjudaGrupo(modo);
+  if (modo === 'aleatorio' || !$('tamanhoGrupo').checkValidity()) return;
+  const tamanhoGrupo = $('tamanhoGrupo').valueAsNumber;
+  if (modo === 'apostados') {
+    const efeito = n => ((Math.exp(popularidade[n - 1]) - 1) * 100).toFixed(0).replace('-', '−');
+    $('grupos').textContent = 'Menos apostados. A porcentagem estima quanto cai o número de ganhadores quando o número é sorteado: ' +
+      menosApostados(tamanhoGrupo).map(n => `${doisDigitos(n)} (${efeito(n)}%)`).join(', ');
+    return;
+  }
+  const { de, ate, lista } = lerIntervalo('gerDe', 'gerAte');
+  if (!lista.length) return $('grupos').replaceChildren(criar('span', explicarVazio(de, ate), 'erro'));
+  const { mais, menos, vezes } = separarGrupos(lista, tamanhoGrupo);
+  const listar = numeros => numeros.map(n => `${doisDigitos(n)} (${vezes.get(n)})`).join(', ');
+  const linhas = [`${lista.length.toLocaleString('pt-BR')} concurso${lista.length > 1 ? 's' : ''}, de ${lista[0].data} a ${lista.at(-1).data}. Entre parênteses, quantas vezes cada número saiu.`];
+  if (modo !== 'menos') linhas.push(`Mais sorteados: ${listar(mais)}`);
+  if (modo !== 'mais') linhas.push(`Menos sorteados: ${listar(menos)}`);
+  $('grupos').replaceChildren(...linhas.flatMap(linha => [linha, criar('br')]));
+}
+
+function sortear(lista, quantidade) {
+  const copia = [...lista];
+  for (let i = 0; i < quantidade; i++) {
+    const j = i + Math.floor(Math.random() * (copia.length - i));
+    [copia[i], copia[j]] = [copia[j], copia[i]];
+  }
+  return copia.slice(0, quantidade);
+}
+
+// partes: [{ grupo, quantidade }], quantos números sortear de cada grupo.
+function gerarJogos(partes, qtdJogos) {
+  const jogos = new Map();
+  for (let i = 0; i < qtdJogos * 50 && jogos.size < qtdJogos; i++) {
+    const jogo = partes.flatMap(p => sortear(p.grupo, p.quantidade)).sort((a, b) => a - b);
+    jogos.set(jogo.join(' '), jogo);
+  }
+  return [...jogos.values()];
+}
+
+function montarPartes(modo, tamanhoGrupo, tamanho, qtdMais) {
+  if (modo === 'aleatorio') return [{ grupo: TODOS, quantidade: tamanho }];
+  if (modo !== 'sorteados' && tamanho > tamanhoGrupo)
+    throw new Error(`O jogo pede ${tamanho} números, mas a escolha é entre só ${tamanhoGrupo}. Aumente "Escolher entre quantos números".`);
+  if (modo === 'apostados') return [{ grupo: menosApostados(tamanhoGrupo), quantidade: tamanho }];
+  const { de, ate, lista } = lerIntervalo('gerDe', 'gerAte');
+  if (!lista.length) throw new Error(explicarVazio(de, ate));
+  const { mais, menos } = separarGrupos(lista, tamanhoGrupo);
+  if (modo === 'mais') return [{ grupo: mais, quantidade: tamanho }];
+  if (modo === 'menos') return [{ grupo: menos, quantidade: tamanho }];
+  const qtdMenos = tamanho - qtdMais;
+  if (qtdMenos < 0) throw new Error('"Quantos dos mais sorteados" não pode ser maior que "Números por jogo".');
+  if (Math.max(qtdMais, qtdMenos) > tamanhoGrupo)
+    throw new Error(`O jogo pede ${qtdMais} dos mais e ${qtdMenos} dos menos sorteados, mas a escolha é entre ${tamanhoGrupo} de cada. Aumente "Escolher entre quantos números".`);
+  return [{ grupo: mais, quantidade: qtdMais }, { grupo: menos, quantidade: qtdMenos }];
+}
+
+// Conta as combinações de 6 cobertas pelos jogos, sem repetir as que aparecem em mais de um.
+function contarCombinacoes(jogos) {
+  const binomial = Array.from({ length: 60 }, () => Array(7).fill(0));
+  for (let n = 0; n < 60; n++) for (let k = 0; k <= 6; k++)
+    binomial[n][k] = k === 0 ? 1 : n === 0 ? 0 : binomial[n - 1][k - 1] + binomial[n - 1][k];
+  const vistas = new Uint8Array(Math.ceil(COMBINACOES / 8)); // um bit por combinação possível
+  let total = 0;
+  const percorrer = (jogo, inicio, k, posicao) => {
+    if (k > 6) {
+      const bit = 1 << (posicao & 7);
+      if (!(vistas[posicao >> 3] & bit)) { vistas[posicao >> 3] |= bit; total++; }
+      return;
+    }
+    for (let i = inicio; i <= jogo.length - 7 + k; i++) percorrer(jogo, i + 1, k + 1, posicao + binomial[jogo[i] - 1][k]);
+  };
+  jogos.forEach(jogo => percorrer(jogo, 0, 1, 0));
+  return total;
+}
+
+function descreverTotal(jogos) {
+  const total = contarCombinacoes(jogos);
+  const custo = criar('p', 'Custo total: ');
+  custo.append(criarCusto(jogos.reduce((soma, jogo) => soma + combinar(jogo.length, 6), 0)));
+  const chance = criar('p', 'Chance de acertar a sena com ' + (jogos.length > 1 ? `os ${jogos.length} jogos juntos: ` : 'este jogo: '));
+  chance.append(criar('strong', `1 em ${numeroBr(Math.round(COMBINACOES / total))}`),
+    ` (${numeroBr(total)} ${total > 1 ? 'combinações diferentes' : 'combinação'} em ${numeroBr(COMBINACOES)}).`);
+  return [custo, chance];
+}
+
+$('gerador').onsubmit = evento => {
+  evento.preventDefault();
+  try {
+    const modo = modoEscolhido();
+    const [tamanhoGrupo, tamanho, qtdMais, qtdJogos] =
+      ['tamanhoGrupo', 'tamanho', 'qtdMais', 'qtdJogos'].map(id => $(id).valueAsNumber);
+    const partes = montarPartes(modo, tamanhoGrupo, tamanho, qtdMais);
+    const jogos = gerarJogos(partes, qtdJogos);
+    const mais = modo === 'sorteados' || modo === 'mais' ? partes[0].grupo : [];
+    const avisos = descreverTotal(jogos);
+    if (jogos.length < qtdJogos)
+      avisos.push(criar('p', `Só foi possível montar ${jogos.length} ${jogos.length > 1 ? 'jogos diferentes' : 'jogo'} com essas opções. Para ter mais, aumente "Escolher entre quantos números".`));
+    if (modo === 'sorteados') avisos.push(criar('p', 'Bola verde: número dos mais sorteados. Bola vazia: número dos menos sorteados.', 'suave'));
+    avisos.push(criar('p', DICA_POPULARIDADE, 'suave'));
+    const lista = criar('div', undefined, 'listaJogos');
+    lista.append(...jogos.map((jogo, i) => {
+      const cartao = criar('article', undefined, 'jogo');
+      const topo = criar('header');
+      const botao = criar('button', 'Consultar');
+      botao.setAttribute('aria-label', `Consultar o jogo ${i + 1}`);
+      botao.onclick = () => { consultar(jogo); $('consulta').scrollIntoView({ block: 'center' }); };
+      topo.append(criar('strong', `Jogo ${i + 1}`), botao);
+      const bolas = criar('div', undefined, 'bolas');
+      bolas.append(...jogo.map(n => criar('span', doisDigitos(n), mais.includes(n) ? 'bola mais' : 'bola')));
+      cartao.append(topo, bolas, analisarJogo(jogo));
+      return cartao;
+    }));
+    const titulo = criar('h3', jogos.length > 1 ? `${jogos.length} jogos gerados` : 'Jogo gerado');
+    $('jogos').replaceChildren(titulo, ...avisos, lista);
+  } catch (erro) {
+    mostrarErro($('jogos'), erro.message);
+  }
+};
+$('modos').onchange = trocarModo;
+['gerDeMes', 'gerDeAno', 'gerAteMes', 'gerAteAno'].forEach(id => { $(id).onchange = mostrarGrupos; });
+$('tamanhoGrupo').oninput = mostrarGrupos;
+$('precoGerador').oninput = () => mudarPreco($('precoGerador'));
+$('tamanho').oninput = $('qtdMais').oninput = mostrarAjudaMais;
+$('consulta').onsubmit = evento => {
+  evento.preventDefault();
+  const numeros = extrairNumeros($('sequencia').value);
+  if (numeros.length) consultar(numeros);
+  else mostrarErro($('resultado'), 'Digite pelo menos um número de 1 a 60.');
+};
+$('tudo').onclick = usarTudo;
+['deMes', 'deAno', 'ateMes', 'ateAno'].forEach(id => { $(id).onchange = aplicarPeriodo; });
+$('limpar').onclick = () => consultar([]);
+
+function falhaAoLer(erro) {
+  $('situacao').className = 'erro';
+  $('situacao').textContent = `Não foi possível ler o arquivo: ${erro.message}.`;
+}
+$('arquivo').onchange = async evento => {
+  const arquivo = evento.target.files[0];
+  if (!arquivo) return;
+  try { iniciar(await arquivo.text()); } catch (erro) { falhaAoLer(erro); }
+};
+
+(async () => {
+  let texto;
+  try {
+    const resposta = await fetch('dados/megasena.csv', { cache: 'no-cache' });
+    if (!resposta.ok) throw new Error();
+    texto = await resposta.text();
+  } catch {
+    // Aberta com dois cliques (file://), a página não pode ler o CSV sozinha: o navegador bloqueia.
+    $('situacao').textContent = 'Não foi possível carregar o histórico automaticamente. Isso acontece quando a página é aberta com dois cliques.';
+    $('escolha').hidden = false;
+    return;
+  }
+  try { iniciar(texto); } catch (erro) { falhaAoLer(erro); $('escolha').hidden = false; }
+})();
+</script>
+</body>
+</html>

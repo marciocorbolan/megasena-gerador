@@ -1,0 +1,80 @@
+# Mega-Sena: consulta e gerador de jogos
+
+Página para consultar o histórico da Mega-Sena, gerar jogos e entender as chances reais de ganhar, com scripts em
+Python para baixar os resultados e analisá-los.
+
+**Acesse:** <https://marciocorbolan.github.io/megasena-gerador/>
+
+> **Nenhum modo de geração aumenta a chance de ganhar.** Toda aposta de 6 números tem 1 chance em 50.063.860 de
+> acertar a sena.
+
+## O que a página faz
+
+- **Consulta:** quantas vezes e em que datas cada número saiu, e quais números da sequência já saíram juntos.
+- **Período:** limita a consulta a um intervalo de meses, por exemplo de dezembro de 2022 a dezembro de 2023.
+- **Gerador de jogos:** até 100 jogos de 6 a 20 números, com custo e chance de sena, quina e quadra.
+- **Análise de cada jogo:** popularidade estimada, melhor resultado no período e alertas de padrão (números seguidos,
+  colunas, diagonais, datas).
+- **Simulação:** quanto um jogo teria ganhado e custado se repetido em todos os concursos do período.
+- **Entenda os números:** conclusões da análise estatística, em linguagem simples.
+
+### Modos de geração
+
+| Modo | De onde vêm os números |
+|---|---|
+| Mais sorteados | Dos que mais saíram no intervalo escolhido |
+| Menos sorteados | Dos que menos saíram no intervalo escolhido |
+| Mais e menos sorteados | Dos dois grupos, na proporção definida |
+| Menos apostados pelas pessoas | Dos que menos gente joga, estimados com todo o histórico |
+| Aleatório puro | De todos os 60 números |
+
+O modo "Menos apostados pelas pessoas" não muda a chance de ganhar, mas tende a dividir o prêmio com menos gente.
+
+## Como usar
+
+Basta abrir o [site](https://marciocorbolan.github.io/megasena-gerador/). Para rodar no seu computador, é preciso ter um
+navegador atual e o Python 3, sem instalar mais nada:
+
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Depois, acesse <http://localhost:8000>. Se o `index.html` for aberto com dois cliques, o navegador bloqueia a leitura
+automática do histórico, e a página pede para escolher o arquivo `dados/megasena.csv`.
+
+## Atualizar os resultados
+
+```bash
+python3 baixar_historico.py
+```
+
+Baixa da API da Caixa só os concursos que ainda não estão em `dados/megasena.csv`. Depois, recarregue a página.
+
+## Refazer a análise estatística
+
+```bash
+python3 analisar.py                # todas as partes
+python3 analisar.py popularidade   # só uma: sorteio, estrategias ou popularidade
+```
+
+Mostra os resultados no terminal, sem alterar arquivos. Os textos de "Entenda os números" são fixos, baseados nos
+concursos 1 a 3099 (até 15/12/2026), e não mudam ao rodar o script.
+
+## Arquivos
+
+| Arquivo | Conteúdo |
+|---|---|
+| `index.html` | A página completa (HTML, CSS e JavaScript, sem dependências) |
+| `baixar_historico.py` | Baixa os resultados |
+| `analisar.py` | Análise estatística |
+| `dados/megasena.csv` | Histórico: data, dezenas, ganhadores, prêmios e arrecadação |
+
+## Limitações
+
+- O preço da aposta vem preenchido com R$ 6,00 (dezembro de 2026) e pode ser alterado na página.
+- A popularidade é uma estimativa, feita a partir dos ganhadores da quadra e da arrecadação. A arrecadação não consta
+  em cerca de um terço dos concursos, todos de até 2009, que ficam fora dessa conta.
+- A simulação usa um preço único para todos os concursos e prêmios sem correção pela inflação.
+
+Projeto independente, sem vínculo com a Caixa Econômica Federal. Confira sempre os resultados e preços nos canais
+oficiais.
