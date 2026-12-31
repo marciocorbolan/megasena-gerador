@@ -1,4 +1,4 @@
-# Mega-Sena: consulta e gerador de jogos
+# Mega-Sena: gerador de jogos e histórico
 
 ![Quadro com os 60 números da Mega-Sena e quantas vezes cada um saiu, ao lado de dois jogos gerados](docs/images/apresentacao.png)
 
@@ -21,7 +21,8 @@ Python para baixar os resultados e analisá-los.
 - **Consulta:** quantas vezes e em que datas cada número saiu, e quais números da sequência já saíram juntos.
 - **Período:** limita a consulta e o gerador a um intervalo de meses, por exemplo de dezembro de 2022 a dezembro de
   2023.
-- **Gerador de jogos:** até 100 jogos de 6 a 20 números, com custo e chance de sena, quina e quadra.
+- **Gerador de jogos:** até 100 jogos de 6 a 20 números, com custo e chance de sena, quina e quadra. O botão "Copiar
+  jogos" copia todos de uma vez.
 - **Análise de cada jogo:** popularidade estimada, melhor resultado no período e alertas de padrão (números seguidos,
   colunas, diagonais, datas).
 - **Simulação:** quanto um jogo teria ganhado e custado se repetido em todos os concursos do período.
