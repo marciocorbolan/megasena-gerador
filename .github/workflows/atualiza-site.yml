@@ -25,9 +25,10 @@ jobs:
           python3 baixar_historico.py || { [ "$EVENTO" = push ] && git checkout -- dados/megasena.csv; }
       - name: Monta o site
         run: |
-          mkdir -p site/dados
+          mkdir -p site/dados site/docs/images
           cp index.html site/
           cp dados/megasena.csv site/dados/
+          cp docs/images/apresentacao.png site/docs/images/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
