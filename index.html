@@ -73,7 +73,6 @@ h3 { font-size: 1.05rem; margin: 20px 0 4px; }
 .solto { display: contents; }
 .campo { display: grid; gap: 4px; align-content: start; font-size: .9rem; }
 .campo input, .campo select { width: 100%; font-size: 1rem; height: 42px; }
-.mesAno { display: grid; grid-template-columns: 3fr 2fr; gap: 6px; }
 #modos { margin-top: 0; gap: 12px; }
 .modo { display: flex; gap: 10px; align-items: start; padding: 12px; border: 1px solid var(--borda); border-radius: 8px; cursor: pointer; }
 .modo:has(:checked) { border-color: var(--verde); box-shadow: inset 0 0 0 1px var(--verde); }
@@ -87,7 +86,7 @@ h3 { font-size: 1.05rem; margin: 20px 0 4px; }
   .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
   .grade > .campo { align-content: end; }
   .grade > .campo:has(.suave) { align-content: start; }
-  #intervalo > .campo, .campo:has(#tamanhoGrupo) { grid-column: 1 / -1; }
+  .campo:has(#tamanhoGrupo) { grid-column: 1 / -1; }
   #modos { grid-template-columns: 1fr; gap: 8px; }
   .modo:not(:has(:checked)) .suave { display: none; }
   .viraCartao thead { display: none; }
@@ -126,8 +125,8 @@ footer { margin-top: 24px; text-align: center; }
 <main id="conteudo" hidden>
 <section>
   <details class="grupo" id="grupoPeriodo">
-  <summary><h2>Período</h2><span class="suave resumo"><span id="periodoAtual"></span></span></summary>
-  <p class="suave">Escolha quais concursos usar na consulta e na análise dos jogos. O mês inicial e o final entram na conta. Em “Gerar jogos”, você pode trocar essas datas sem mudar as daqui.</p>
+  <summary><h2>Período</h2><span class="suave resumo">Sorteios de <span class="periodoAtual"></span></span></summary>
+  <p class="suave">Escolha quais concursos usar na consulta e para gerar jogos. O mês inicial e o final entram na conta. Só o modo “Menos apostados pelas pessoas” usa sempre todo o histórico.</p>
   <div class="campos">
     <fieldset><legend>De</legend>
       <select id="deMes" aria-label="Mês inicial"></select> <select id="deAno" aria-label="Ano inicial"></select></fieldset>
@@ -163,9 +162,9 @@ footer { margin-top: 24px; text-align: center; }
     <div class="grade">
       <div class="grade inteiro" id="modos" role="radiogroup" aria-label="Modo">
         <label class="modo"><input type="radio" name="modo" value="mais" checked>
-          <span><strong>Mais sorteados</strong><span class="suave">Escolhe ao acaso só entre os números que mais saíram no intervalo de datas.</span></span></label>
+          <span><strong>Mais sorteados</strong><span class="suave">Escolhe ao acaso só entre os números que mais saíram no período.</span></span></label>
         <label class="modo"><input type="radio" name="modo" value="menos">
-          <span><strong>Menos sorteados</strong><span class="suave">Escolhe ao acaso só entre os números que menos saíram no intervalo de datas.</span></span></label>
+          <span><strong>Menos sorteados</strong><span class="suave">Escolhe ao acaso só entre os números que menos saíram no período.</span></span></label>
         <label class="modo"><input type="radio" name="modo" value="sorteados">
           <span><strong>Mais e menos sorteados</strong><span class="suave">Mistura os dois grupos: você define quantos números vêm dos mais sorteados, e o resto vem dos menos sorteados.</span></span></label>
         <label class="modo"><input type="radio" name="modo" value="apostados">
@@ -174,12 +173,8 @@ footer { margin-top: 24px; text-align: center; }
           <span><strong>Aleatório puro</strong><span class="suave">Escolhe ao acaso entre todos os 60 números, como a Surpresinha da lotérica.</span></span></label>
       </div>
       <p class="suave inteiro">Nenhum modo aumenta a chance de acertar. O que aumenta é fazer mais jogos ou marcar mais números, e as duas coisas custam mais.</p>
-      <div class="solto"><fieldset id="intervalo" class="solto">
-        <div class="campo" role="group" aria-label="Início do intervalo"><span>Contar sorteios de</span>
-          <div class="mesAno"><select id="gerDeMes" aria-label="Mês"></select><select id="gerDeAno" aria-label="Ano"></select></div></div>
-        <div class="campo" role="group" aria-label="Fim do intervalo"><span>Até</span>
-          <div class="mesAno"><select id="gerAteMes" aria-label="Mês"></select><select id="gerAteAno" aria-label="Ano"></select></div></div>
-      </fieldset></div>
+      <div class="solto"><p id="usoPeriodo" class="inteiro">Usa os sorteios de <span class="periodoAtual"></span>.
+        <a href="#grupoPeriodo" id="mudarPeriodo">Mudar período</a></p></div>
       <label class="campo"><span>Escolher entre quantos números</span>
         <input type="number" id="tamanhoGrupo" min="1" max="30" value="15" required aria-describedby="ajudaGrupo">
         <span id="ajudaGrupo" class="suave"></span></label>
@@ -265,9 +260,9 @@ const TODOS = Array.from({ length: 60 }, (_, i) => i + 1);
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro',
   'novembro', 'dezembro'];
 const CAMPOS_DO_MODO = {
-  mais: ['intervalo', 'tamanhoGrupo'],
-  menos: ['intervalo', 'tamanhoGrupo'],
-  sorteados: ['intervalo', 'tamanhoGrupo', 'qtdMais'],
+  mais: ['usoPeriodo', 'tamanhoGrupo'],
+  menos: ['usoPeriodo', 'tamanhoGrupo'],
+  sorteados: ['usoPeriodo', 'tamanhoGrupo', 'qtdMais'],
   apostados: ['tamanhoGrupo'],
   aleatorio: []
 };
@@ -325,7 +320,7 @@ function iniciar(texto) {
   $('escolha').hidden = true;
   $('conteudo').hidden = false;
   const anoInicial = Math.floor(historico[0].anoMes / 12), anoFinal = Math.floor(ultimo.anoMes / 12);
-  for (const lado of ['de', 'ate', 'gerDe', 'gerAte']) {
+  for (const lado of ['de', 'ate']) {
     $(lado + 'Mes').replaceChildren(...MESES.map((nome, i) => new Option(nome, i)));
     $(lado + 'Ano').replaceChildren(...Array.from({ length: anoFinal - anoInicial + 1 }, (_, i) => new Option(anoInicial + i)));
   }
@@ -345,32 +340,20 @@ function escolherMes(lado, anoMes) {
   $(lado + 'Ano').value = Math.floor(anoMes / 12);
 }
 
-function lerIntervalo(ladoInicial, ladoFinal) {
-  const [de, ate] = [ladoInicial, ladoFinal].map(lado => Number($(lado + 'Ano').value) * 12 + Number($(lado + 'Mes').value));
-  return { de, ate, lista: historico.filter(c => c.anoMes >= de && c.anoMes <= ate) };
-}
-
-function explicarVazio(de, ate) {
-  return de > ate ? 'O mês inicial está depois do mês final.' : 'Não há concursos nesse período.';
-}
-
 function aplicarPeriodo() {
-  const { de, ate, lista } = lerIntervalo('de', 'ate');
-  concursos = lista;
+  const [de, ate] = ['de', 'ate'].map(lado => Number($(lado + 'Ano').value) * 12 + Number($(lado + 'Mes').value));
+  concursos = historico.filter(c => c.anoMes >= de && c.anoMes <= ate);
   const resumo = $('resumoPeriodo');
   $('analises').hidden = !concursos.length;
   resumo.className = concursos.length ? '' : 'erro';
   if (!concursos.length) {
-    resumo.textContent = explicarVazio(de, ate);
+    resumo.textContent = de > ate ? 'O mês inicial está depois do mês final.' : 'Não há concursos nesse período.';
     return;
   }
   const primeiro = concursos[0], ultimo = concursos.at(-1);
   resumo.textContent = `${concursos.length.toLocaleString('pt-BR')} concurso${concursos.length > 1 ? 's' : ''} no período: ` +
     `do ${primeiro.numero} (${primeiro.data}) ao ${ultimo.numero} (${ultimo.data}).`;
-  // O intervalo do gerador acompanha o período; depois pode ser alterado só nele.
-  escolherMes('gerDe', de);
-  escolherMes('gerAte', ate);
-  $('periodoAtual').textContent = `De ${primeiro.data} a ${ultimo.data}`;
+  document.querySelectorAll('.periodoAtual').forEach(e => { e.textContent = `${primeiro.data} a ${ultimo.data}`; });
   montarVolante();
   consultar(extrairNumeros($('sequencia').value));
   mostrarGrupos();
@@ -705,8 +688,8 @@ function mostrarAjudaGrupo(modo) {
   const plural = n > 1;
   const os = plural ? `os ${n} números` : 'o número';
   const textos = {
-    mais: `Usa só ${os} que mais ${plural ? 'saíram' : 'saiu'} no intervalo.`,
-    menos: `Usa só ${os} que menos ${plural ? 'saíram' : 'saiu'} no intervalo.`,
+    mais: `Usa só ${os} que mais ${plural ? 'saíram' : 'saiu'} no período.`,
+    menos: `Usa só ${os} que menos ${plural ? 'saíram' : 'saiu'} no período.`,
     sorteados: plural ? `Usa os ${n} que mais saíram e os ${n} que menos saíram.` : 'Usa o que mais saiu e o que menos saiu.',
     apostados: `Usa só ${os} que as pessoas menos jogam.`
   };
@@ -732,11 +715,9 @@ function mostrarGrupos() {
       menosApostados(tamanhoGrupo).map(n => `${doisDigitos(n)} (${efeito(n)}%)`).join(', ');
     return;
   }
-  const { de, ate, lista } = lerIntervalo('gerDe', 'gerAte');
-  if (!lista.length) return $('grupos').replaceChildren(criar('span', explicarVazio(de, ate), 'erro'));
-  const { mais, menos, vezes } = separarGrupos(lista, tamanhoGrupo);
+  const { mais, menos, vezes } = separarGrupos(concursos, tamanhoGrupo);
   const listar = numeros => numeros.map(n => `${doisDigitos(n)} (${vezes.get(n)})`).join(', ');
-  const linhas = [`${lista.length.toLocaleString('pt-BR')} concurso${lista.length > 1 ? 's' : ''}, de ${lista[0].data} a ${lista.at(-1).data}. Entre parênteses, quantas vezes cada número saiu.`];
+  const linhas = ['Entre parênteses, quantas vezes cada número saiu no período.'];
   if (modo !== 'menos') linhas.push(`Mais sorteados: ${listar(mais)}`);
   if (modo !== 'mais') linhas.push(`Menos sorteados: ${listar(menos)}`);
   $('grupos').replaceChildren(...linhas.flatMap(linha => [linha, criar('br')]));
@@ -766,9 +747,7 @@ function montarPartes(modo, tamanhoGrupo, tamanho, qtdMais) {
   if (modo !== 'sorteados' && tamanho > tamanhoGrupo)
     throw new Error(`O jogo pede ${tamanho} números, mas a escolha é entre só ${tamanhoGrupo}. Aumente "Escolher entre quantos números".`);
   if (modo === 'apostados') return [{ grupo: menosApostados(tamanhoGrupo), quantidade: tamanho }];
-  const { de, ate, lista } = lerIntervalo('gerDe', 'gerAte');
-  if (!lista.length) throw new Error(explicarVazio(de, ate));
-  const { mais, menos } = separarGrupos(lista, tamanhoGrupo);
+  const { mais, menos } = separarGrupos(concursos, tamanhoGrupo);
   if (modo === 'mais') return [{ grupo: mais, quantidade: tamanho }];
   if (modo === 'menos') return [{ grupo: menos, quantidade: tamanho }];
   const qtdMenos = tamanho - qtdMais;
@@ -841,7 +820,7 @@ $('gerador').onsubmit = evento => {
   }
 };
 $('modos').onchange = trocarModo;
-['gerDeMes', 'gerDeAno', 'gerAteMes', 'gerAteAno'].forEach(id => { $(id).onchange = mostrarGrupos; });
+$('mudarPeriodo').onclick = () => { $('grupoPeriodo').open = true; };
 $('tamanhoGrupo').oninput = mostrarGrupos;
 $('precoGerador').oninput = () => mudarPreco($('precoGerador'));
 $('tamanho').oninput = $('qtdMais').oninput = mostrarAjudaMais;
