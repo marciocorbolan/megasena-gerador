@@ -83,10 +83,35 @@ h3 { font-size: 1.05rem; margin: 20px 0 4px; }
 #gerar { margin: 20px 0 8px; padding: 10px 28px; }
 #grupos { border-top: 1px solid var(--borda); padding-top: 16px; }
 #grupos:empty { display: none; }
-@media (max-width: 700px) { .grade { grid-template-columns: 1fr; } }
-#entenda details { border-bottom: 1px solid var(--borda); padding: 10px 0; }
-#entenda summary { font-weight: 600; }
+@media (max-width: 700px) {
+  .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+  .grade > .campo { align-content: end; }
+  .grade > .campo:has(.suave) { align-content: start; }
+  #intervalo > .campo, .campo:has(#tamanhoGrupo) { grid-column: 1 / -1; }
+  #modos { grid-template-columns: 1fr; gap: 8px; }
+  .modo:not(:has(:checked)) .suave { display: none; }
+  .viraCartao thead { display: none; }
+  .viraCartao, .viraCartao tbody { display: block; }
+  .viraCartao tr { display: block; border: 1px solid var(--borda); border-radius: 8px; padding: 10px 14px; margin-top: 10px; }
+  .viraCartao td { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border: 0; }
+  .viraCartao td::before { content: attr(data-rotulo); color: var(--suave); }
+  .viraCartao td:first-child { font-size: 1.1rem; font-weight: 700; }
+  .viraCartao td:has(details) { display: block; }
+  .viraCartao td:has(details)::before { content: none; }
+}
+#entenda details details { border-bottom: 1px solid var(--borda); padding: 10px 0; }
+#entenda details details summary { font-weight: 600; }
 a { color: var(--verde); }
+.grupo > summary { display: grid; grid-template-columns: 1fr auto; align-items: center; margin: -20px; padding: 20px; color: var(--texto); list-style: none; }
+.grupo > summary::-webkit-details-marker { display: none; }
+.grupo > summary::after { content: '▾'; font-size: 1.4rem; line-height: 1; color: var(--verde); grid-area: 1 / 2 / span 2; }
+.grupo[open] > summary::after { transform: rotate(180deg); }
+.grupo > summary h2 { margin: 0; }
+.grupo > summary .resumo { grid-column: 1; }
+.grupo[open] > summary { margin-bottom: 0; padding-bottom: 4px; }
+.grupo[open] > summary .resumo { display: none; }
+@media (max-width: 700px) { section { margin-top: 12px; } }
+@media (max-width: 360px) { #volante { gap: 2px; } #volante button { font-size: .85rem; } #volante small { font-size: .6rem; } }
 footer { margin-top: 24px; text-align: center; }
 #entenda ul { max-width: 70ch; margin: 8px 0; padding-left: 20px; }
 #entenda p { max-width: 70ch; margin: 8px 0; }
@@ -100,7 +125,8 @@ footer { margin-top: 24px; text-align: center; }
 
 <main id="conteudo" hidden>
 <section>
-  <h2>Período</h2>
+  <details class="grupo" id="grupoPeriodo">
+  <summary><h2>Período</h2><span class="suave resumo"><span id="periodoAtual"></span></span></summary>
   <p class="suave">Escolha quais concursos usar na consulta e na análise dos jogos. O mês inicial e o final entram na conta. Em “Gerar jogos”, você pode trocar essas datas sem mudar as daqui.</p>
   <div class="campos">
     <fieldset><legend>De</legend>
@@ -110,11 +136,13 @@ footer { margin-top: 24px; text-align: center; }
     <button type="button" id="tudo">Usar todo o histórico</button>
   </div>
   <p id="resumoPeriodo" style="margin:12px 0 0" role="status"></p>
+  </details>
 </section>
 
 <div id="analises">
 <section>
-  <h2>Consultar números</h2>
+  <details class="grupo" id="grupoConsulta">
+  <summary><h2>Consultar números</h2><span class="suave resumo">Quantas vezes e quando cada número saiu</span></summary>
   <p class="suave">Veja quantas vezes e em que datas cada número saiu. Digite de 1 a 20 números ou clique neles no quadro abaixo, que mostra quantas vezes cada um saiu no período.</p>
   <form id="consulta" class="campos">
     <input id="sequencia" aria-label="Números para consultar" placeholder="Ex.: 05 12 23 34 45 56" autocomplete="off">
@@ -124,10 +152,12 @@ footer { margin-top: 24px; text-align: center; }
   <p id="faixaNormal" class="suave" style="margin:12px 0 0"></p>
   <div id="volante"></div>
   <div id="resultado" aria-live="polite"></div>
+  </details>
 </section>
 
 <section>
-  <h2>Gerar jogos</h2>
+  <details class="grupo" id="grupoJogos">
+  <summary><h2>Gerar jogos</h2><span class="suave resumo">Cinco modos, com custo e chance</span></summary>
   <form id="gerador">
     <h3>Escolha dos números</h3>
     <div class="grade">
@@ -163,8 +193,6 @@ footer { margin-top: 24px; text-align: center; }
       <label class="campo"><span>Quantos dos mais sorteados</span>
         <input type="number" id="qtdMais" min="0" max="20" value="3" required aria-describedby="ajudaMais">
         <span id="ajudaMais" class="suave"></span></label>
-    </div>
-    <div class="grade" style="margin-top:16px">
       <label class="campo"><span>Preço da aposta de 6 números (R$)</span>
         <input type="number" id="precoGerador" min="0.01" step="0.01" value="6" required aria-describedby="ajudaPreco">
         <span id="ajudaPreco" class="suave">Preço em dezembro de 2026. Mude se a Caixa reajustar.</span></label>
@@ -173,11 +201,13 @@ footer { margin-top: 24px; text-align: center; }
   </form>
   <p id="grupos" class="suave" style="margin-top:12px"></p>
   <div id="jogos" aria-live="polite"></div>
+  </details>
 </section>
 </div>
 
 <section id="entenda">
-  <h2>Entenda os números</h2>
+  <details class="grupo" id="grupoEntenda">
+  <summary><h2>Entenda os números</h2><span class="suave resumo">Chances, mitos e jogo responsável</span></summary>
   <p class="suave">Conclusões de uma análise dos concursos 1 a 3099 (até 15/12/2026). Este texto não muda com o período escolhido.</p>
   <details><summary>Qual é a chance de ganhar?</summary>
     <p>Com uma aposta de 6 números, a chance é de 1 em 50.063.860 para a sena, 1 em 154.518 para a quina e 1 em 2.332 para a quadra.
@@ -222,6 +252,7 @@ footer { margin-top: 24px; text-align: center; }
         ou por vídeo, no aplicativo Meu SUS Digital.</li>
       <li><a href="https://cvv.org.br">CVV</a>: apoio emocional pelo telefone <a href="tel:188">188</a>, 24 horas por dia.</li>
     </ul></details>
+  </details>
 </section>
 </main>
 <footer class="suave">Proibido para menores de 18 anos. Projeto informativo, sem vínculo com a Caixa. Jogue com responsabilidade.
@@ -339,6 +370,7 @@ function aplicarPeriodo() {
   // O intervalo do gerador acompanha o período; depois pode ser alterado só nele.
   escolherMes('gerDe', de);
   escolherMes('gerAte', ate);
+  $('periodoAtual').textContent = `De ${primeiro.data} a ${ultimo.data}`;
   montarVolante();
   consultar(extrairNumeros($('sequencia').value));
   mostrarGrupos();
@@ -390,6 +422,11 @@ function mostrarErro(destino, mensagem) {
   destino.replaceChildren(criar('p', mensagem, 'erro'));
 }
 
+// No celular cada linha vira um cartão, e o nome da coluna aparece ao lado do valor.
+function rotularCelulas(linha, colunas) {
+  [...linha.cells].forEach((celula, i) => { celula.dataset.rotulo = colunas[i]; });
+}
+
 function consultar(numeros) {
   numeros = [...numeros].sort((a, b) => a - b);
   $('sequencia').value = numeros.map(doisDigitos).join(' ');
@@ -401,9 +438,10 @@ function consultar(numeros) {
   if (invalidos.length) return mostrarErro(saida, `Use só números de 1 a 60. Não valem: ${invalidos.join(', ')}.`);
   if (numeros.length > 20) return mostrarErro(saida, 'Informe no máximo 20 números.');
 
-  const tabela = criar('table');
+  const tabela = criar('table', undefined, 'viraCartao');
   const topo = tabela.createTHead().insertRow();
-  ['Número', 'Vezes que saiu', 'Última vez', 'Concursos desde a última vez', 'Datas'].forEach(t => topo.append(criar('th', t)));
+  const colunas = ['Número', 'Vezes que saiu', 'Última vez', 'Concursos desde a última vez', 'Datas'];
+  colunas.forEach(t => topo.append(criar('th', t)));
   const corpo = tabela.createTBody();
   for (const n of numeros) {
     const saidas = concursos.filter(c => c.dezenas.includes(n)).reverse();
@@ -415,6 +453,7 @@ function consultar(numeros) {
     datas.append(...saidas.map(c => criar('span', `${c.data} (${c.numero})`)));
     detalhes.append(criar('summary', saidas.length > 1 ? `Ver as ${saidas.length} datas` : 'Ver a data'), datas);
     linha.insertCell().append(saidas.length ? detalhes : '–');
+    rotularCelulas(linha, colunas);
   }
   const rolagem = criar('div', undefined, 'rolagem');
   rolagem.append(tabela);
@@ -559,14 +598,16 @@ function criarSimulador(jogo) {
   Object.assign(preco, { type: 'number', min: '0.01', step: '0.01', value: precoAposta, id: 'preco' });
   rotulo.append(preco);
 
-  const tabela = criar('table');
+  const tabela = criar('table', undefined, 'viraCartao');
   const topo = tabela.createTHead().insertRow();
-  ['Prêmio', 'Concursos em que ganharia', 'Prêmios recebidos', 'Valor recebido'].forEach(x => topo.append(criar('th', x)));
+  const colunas = ['Prêmio', 'Concursos em que ganharia', 'Prêmios recebidos', 'Valor recebido'];
+  colunas.forEach(x => topo.append(criar('th', x)));
   const corpo = tabela.createTBody();
   for (const f of faixas) {
     const linha = corpo.insertRow();
     [f.nome, f.concursos, f.premiadas.toLocaleString('pt-BR'), f.semValor ? `${reais(f.valor)} + acumulado*` : reais(f.valor)]
       .forEach(v => linha.append(criar('td', v)));
+    rotularCelulas(linha, colunas);
   }
   const rolagem = criar('div', undefined, 'rolagem');
   rolagem.append(tabela);
@@ -786,7 +827,7 @@ $('gerador').onsubmit = evento => {
       const topo = criar('header');
       const botao = criar('button', 'Consultar');
       botao.setAttribute('aria-label', `Consultar o jogo ${i + 1}`);
-      botao.onclick = () => { consultar(jogo); $('consulta').scrollIntoView({ block: 'center' }); };
+      botao.onclick = () => { consultar(jogo); $('grupoConsulta').open = true; $('consulta').scrollIntoView({ block: 'center' }); };
       topo.append(criar('strong', `Jogo ${i + 1}`), botao);
       const bolas = criar('div', undefined, 'bolas');
       bolas.append(...jogo.map(n => criar('span', doisDigitos(n), mais.includes(n) ? 'bola mais' : 'bola')));
@@ -818,6 +859,10 @@ function falhaAoLer(erro) {
   $('situacao').className = 'erro';
   $('situacao').textContent = `Não foi possível ler o arquivo: ${erro.message}.`;
 }
+// No celular os grupos começam fechados, para caber tudo em uma tela; no computador, abertos.
+const telaEstreita = matchMedia('(max-width: 700px)').matches;
+document.querySelectorAll('.grupo').forEach(grupo => { grupo.open = !telaEstreita; });
+
 $('arquivo').onchange = async evento => {
   const arquivo = evento.target.files[0];
   if (!arquivo) return;
