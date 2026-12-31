@@ -86,6 +86,9 @@ h3 { font-size: 1.05rem; margin: 20px 0 4px; }
 @media (max-width: 700px) { .grade { grid-template-columns: 1fr; } }
 #entenda details { border-bottom: 1px solid var(--borda); padding: 10px 0; }
 #entenda summary { font-weight: 600; }
+a { color: var(--verde); }
+footer { margin-top: 24px; text-align: center; }
+#entenda ul { max-width: 70ch; margin: 8px 0; padding-left: 20px; }
 #entenda p { max-width: 70ch; margin: 8px 0; }
 </style>
 </head>
@@ -209,8 +212,20 @@ h3 { font-size: 1.05rem; margin: 20px 0 4px; }
   <details><summary>Vale a pena como investimento?</summary>
     <p>Não. De cada R$ 100 apostados, cerca de R$ 33 voltaram em prêmios, nos concursos em que a Caixa informa o total apostado. Na média,
       quem joga perde dinheiro.</p></details>
+  <details id="jogoResponsavel"><summary>Como jogar com responsabilidade?</summary>
+    <p>Este projeto é informativo e não incentiva apostas. Na média, quem joga perde dinheiro: aposte só o que não vai fazer falta, e
+      nunca para recuperar perdas ou pagar dívidas. Apostas são proibidas para menores de 18 anos.</p>
+    <p>Se o jogo estiver causando problemas, procure ajuda gratuita:</p>
+    <ul>
+      <li><a href="https://jogadoresanonimos.com.br">Jogadores Anônimos</a>: grupos de apoio, presenciais e virtuais.</li>
+      <li>SUS: nas Unidades Básicas de Saúde, nos <a href="https://www.gov.br/saude/pt-br/composicao/saes/desmad/raps/caps">CAPS</a>
+        ou por vídeo, no aplicativo Meu SUS Digital.</li>
+      <li><a href="https://cvv.org.br">CVV</a>: apoio emocional pelo telefone <a href="tel:188">188</a>, 24 horas por dia.</li>
+    </ul></details>
 </section>
 </main>
+<footer class="suave">Proibido para menores de 18 anos. Projeto informativo, sem vínculo com a Caixa. Jogue com responsabilidade.
+  Precisa de ajuda? <a href="https://jogadoresanonimos.com.br">Jogadores Anônimos</a> ou CVV, telefone <a href="tel:188">188</a>.</footer>
 
 <script>
 const $ = id => document.getElementById(id);
