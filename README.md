@@ -1,5 +1,9 @@
 # Mega-Sena: consulta e gerador de jogos
 
+![Quadro com os 60 números da Mega-Sena e quantas vezes cada um saiu, ao lado de dois jogos gerados](docs/images/apresentacao.png)
+
+*O quadro mostra quantas vezes cada número saiu; os cartões, jogos gerados com custo e popularidade estimada.*
+
 Página para consultar o histórico da Mega-Sena, gerar jogos e entender as chances reais de ganhar, com scripts em
 Python para baixar os resultados e analisá-los.
 
@@ -76,6 +80,7 @@ concursos 1 a 3099 (até 15/12/2026), e não mudam ao rodar o script.
 | `baixar_historico.py` | Baixa os resultados |
 | `analisar.py` | Análise estatística |
 | `dados/megasena.csv` | Histórico: data, dezenas, ganhadores, prêmios e arrecadação |
+| `docs/images/apresentacao.png` | Imagem do README e da prévia do link |
 | `LICENSE` | Licença MIT |
 
 ## Limitações
