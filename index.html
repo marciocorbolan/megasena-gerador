@@ -23,17 +23,16 @@
 * { box-sizing: border-box; }
 body { margin: 0 auto; max-width: 960px; padding: 24px 16px 48px; background: var(--fundo); color: var(--texto);
   font: 16px/1.5 system-ui, sans-serif; }
-h1 { font-size: 1.6rem; margin: 0; }
+h1 { font-size: 1.6rem; margin: 0; text-wrap: balance; }
 h2 { font-size: 1.2rem; margin: 0 0 4px; }
 section { background: var(--caixa); border: 1px solid var(--borda); border-radius: 8px; padding: 20px; margin-top: 20px; }
-p { margin: 4px 0 12px; }
+p { margin: 4px 0 12px; text-wrap: pretty; }
+.grupo > p.suave, .grade > p.suave, #faixaNormal, #entenda p { text-align: justify; hyphens: auto; }
 .suave { color: var(--suave); font-size: .9rem; }
 .erro { color: light-dark(#b3261e, #ff9b92); }
 .campos { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
 .campos label { display: grid; gap: 4px; font-size: .9rem; }
 [hidden] { display: none !important; }
-fieldset { border: 0; padding: 0; margin: 0; }
-legend { padding: 0; font-size: .9rem; margin-bottom: 4px; }
 input, button, select { font: inherit; padding: 8px 10px; border: 1px solid var(--borda); border-radius: 6px;
   background: var(--fundo); color: var(--texto); }
 input[type=number] { width: 9rem; }
@@ -69,6 +68,9 @@ summary { cursor: pointer; color: var(--verde); }
 h3 { font-size: 1.05rem; margin: 20px 0 4px; }
 .grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 20px; margin-top: 8px; }
 .grade p { margin: 0; }
+.mesAno { display: grid; grid-template-columns: 3fr 2fr; gap: 6px; }
+#datasPeriodo:has(#tudo[hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#tudo { align-self: end; height: 42px; }
 .inteiro { grid-column: 1 / -1; }
 .solto { display: contents; }
 .campo { display: grid; gap: 4px; align-content: start; font-size: .9rem; }
@@ -86,7 +88,7 @@ h3 { font-size: 1.05rem; margin: 20px 0 4px; }
   .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
   .grade > .campo { align-content: end; }
   .grade > .campo:has(.suave) { align-content: start; }
-  .campo:has(#tamanhoGrupo) { grid-column: 1 / -1; }
+  .campo:has(#tamanhoGrupo), #datasPeriodo > * { grid-column: 1 / -1; }
   #modos { grid-template-columns: 1fr; gap: 8px; }
   .modo:not(:has(:checked)) .suave { display: none; }
   .viraCartao thead { display: none; }
@@ -112,8 +114,8 @@ a { color: var(--verde); }
 @media (max-width: 700px) { section { margin-top: 12px; } }
 @media (max-width: 360px) { #volante { gap: 2px; } #volante button { font-size: .85rem; } #volante small { font-size: .6rem; } }
 footer { margin-top: 24px; text-align: center; }
-#entenda ul { max-width: 70ch; margin: 8px 0; padding-left: 20px; }
-#entenda p { max-width: 70ch; margin: 8px 0; }
+#entenda ul { margin: 8px 0; padding-left: 20px; }
+#entenda p { margin: 8px 0; }
 </style>
 </head>
 <body>
@@ -127,11 +129,11 @@ footer { margin-top: 24px; text-align: center; }
   <details class="grupo" id="grupoPeriodo">
   <summary><h2>Período</h2><span class="suave resumo">Sorteios de <span class="periodoAtual"></span></span></summary>
   <p class="suave">Escolha quais concursos usar na consulta e para gerar jogos. O mês inicial e o final entram na conta. Só o modo “Menos apostados pelas pessoas” usa sempre todo o histórico.</p>
-  <div class="campos">
-    <fieldset><legend>De</legend>
-      <select id="deMes" aria-label="Mês inicial"></select> <select id="deAno" aria-label="Ano inicial"></select></fieldset>
-    <fieldset><legend>Até</legend>
-      <select id="ateMes" aria-label="Mês final"></select> <select id="ateAno" aria-label="Ano final"></select></fieldset>
+  <div class="grade" id="datasPeriodo">
+    <div class="campo" role="group" aria-label="Início do período"><span>De</span>
+      <div class="mesAno"><select id="deMes" aria-label="Mês inicial"></select><select id="deAno" aria-label="Ano inicial"></select></div></div>
+    <div class="campo" role="group" aria-label="Fim do período"><span>Até</span>
+      <div class="mesAno"><select id="ateMes" aria-label="Mês final"></select><select id="ateAno" aria-label="Ano final"></select></div></div>
     <button type="button" id="tudo" hidden>Voltar para todo o histórico</button>
   </div>
   <p id="resumoPeriodo" style="margin:12px 0 0" role="status"></p>
@@ -206,7 +208,7 @@ footer { margin-top: 24px; text-align: center; }
   <p class="suave">Conclusões de uma análise dos concursos 1 a 3099 (até 15/12/2026). Este texto não muda com o período escolhido.</p>
   <details><summary>Qual é a chance de ganhar?</summary>
     <p>Com uma aposta de 6 números, a chance é de 1 em 50.063.860 para a sena, 1 em 154.518 para a quina e 1 em 2.332 para a quadra.
-      Ela vem da regra do jogo (6 números sorteados entre 60) e vale para qualquer combinação, até 1-2-3-4-5-6.</p>
+      Ela vem da regra do jogo (6 números sorteados entre 60) e vale para qualquer combinação, até <span style="white-space:nowrap">1-2-3-4-5-6</span>.</p>
     <p>Para aumentar a chance, só fazendo mais jogos diferentes ou marcando mais números. O gasto sobe na mesma proporção.</p></details>
   <details><summary>Um número que não sai há muito tempo está para sair?</summary>
     <p>Não. Um sorteio não influencia o outro: um número que não sai há 40 concursos não fica "devendo". Nos testes, jogar sempre nos
