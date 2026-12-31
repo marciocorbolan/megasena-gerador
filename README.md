@@ -4,6 +4,10 @@
 
 *O quadro mostra quantas vezes cada número saiu; os cartões, jogos gerados com custo e popularidade estimada.*
 
+Aquele projeto que muito programador já cogitou ou já foi solicitado a fazer: "já que você mexe com 'computador', faz um
+programa pra ganhar na Mega-Sena". Sem bola de cristal e sem bug na Caixa — só números aleatórios bem organizados e a
+esperança renovada a cada concurso.
+
 Página para consultar o histórico da Mega-Sena, gerar jogos e entender as chances reais de ganhar, com scripts em
 Python para baixar os resultados e analisá-los.
 
@@ -89,6 +93,18 @@ concursos 1 a 3099 (até 15/12/2026), e não mudam ao rodar o script.
 - A popularidade é uma estimativa, feita a partir dos ganhadores da quadra e da arrecadação. A arrecadação não consta
   em cerca de um terço dos concursos, todos de até 2009, que ficam fora dessa conta.
 - A simulação usa um preço único para todos os concursos e prêmios sem correção pela inflação.
+
+## Jogo responsável
+
+Este projeto é informativo e não incentiva apostas. Na média, quem joga perde dinheiro: aposte só o que não vai fazer
+falta, e nunca para recuperar perdas ou pagar dívidas. Apostas são proibidas para menores de 18 anos.
+
+Se o jogo estiver causando problemas, procure ajuda gratuita:
+
+- [Jogadores Anônimos](https://jogadoresanonimos.com.br): grupos de apoio, presenciais e virtuais.
+- **SUS:** nas Unidades Básicas de Saúde, nos
+  [CAPS](https://www.gov.br/saude/pt-br/composicao/saes/desmad/raps/caps) ou por vídeo, no aplicativo Meu SUS Digital.
+- [CVV](https://cvv.org.br): apoio emocional pelo telefone 188, 24 horas por dia.
 
 ## Licença
 
