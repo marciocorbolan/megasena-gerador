@@ -19,7 +19,8 @@ Python para baixar os resultados e analisá-los.
 ## O que a página faz
 
 - **Consulta:** quantas vezes e em que datas cada número saiu, e quais números da sequência já saíram juntos.
-- **Período:** limita a consulta a um intervalo de meses, por exemplo de dezembro de 2022 a dezembro de 2023.
+- **Período:** limita a consulta e o gerador a um intervalo de meses, por exemplo de dezembro de 2022 a dezembro de
+  2023.
 - **Gerador de jogos:** até 100 jogos de 6 a 20 números, com custo e chance de sena, quina e quadra.
 - **Análise de cada jogo:** popularidade estimada, melhor resultado no período e alertas de padrão (números seguidos,
   colunas, diagonais, datas).
@@ -30,8 +31,8 @@ Python para baixar os resultados e analisá-los.
 
 | Modo | De onde vêm os números |
 |---|---|
-| Mais sorteados | Dos que mais saíram no intervalo escolhido |
-| Menos sorteados | Dos que menos saíram no intervalo escolhido |
+| Mais sorteados | Dos que mais saíram no período escolhido |
+| Menos sorteados | Dos que menos saíram no período escolhido |
 | Mais e menos sorteados | Dos dois grupos, na proporção definida |
 | Menos apostados pelas pessoas | Dos que menos gente joga, estimados com todo o histórico |
 | Aleatório puro | De todos os 60 números |
