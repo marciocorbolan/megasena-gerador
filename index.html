@@ -132,7 +132,7 @@ footer { margin-top: 24px; text-align: center; }
       <select id="deMes" aria-label="Mês inicial"></select> <select id="deAno" aria-label="Ano inicial"></select></fieldset>
     <fieldset><legend>Até</legend>
       <select id="ateMes" aria-label="Mês final"></select> <select id="ateAno" aria-label="Ano final"></select></fieldset>
-    <button type="button" id="tudo">Usar todo o histórico</button>
+    <button type="button" id="tudo" hidden>Voltar para todo o histórico</button>
   </div>
   <p id="resumoPeriodo" style="margin:12px 0 0" role="status"></p>
   </details>
@@ -343,6 +343,7 @@ function escolherMes(lado, anoMes) {
 function aplicarPeriodo() {
   const [de, ate] = ['de', 'ate'].map(lado => Number($(lado + 'Ano').value) * 12 + Number($(lado + 'Mes').value));
   concursos = historico.filter(c => c.anoMes >= de && c.anoMes <= ate);
+  $('tudo').hidden = de === historico[0].anoMes && ate === historico.at(-1).anoMes;
   const resumo = $('resumoPeriodo');
   $('analises').hidden = !concursos.length;
   resumo.className = concursos.length ? '' : 'erro';
