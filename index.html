@@ -859,10 +859,6 @@ function falhaAoLer(erro) {
   $('situacao').className = 'erro';
   $('situacao').textContent = `Não foi possível ler o arquivo: ${erro.message}.`;
 }
-// No celular os grupos começam fechados, para caber tudo em uma tela; no computador, abertos.
-const telaEstreita = matchMedia('(max-width: 700px)').matches;
-document.querySelectorAll('.grupo').forEach(grupo => { grupo.open = !telaEstreita; });
-
 $('arquivo').onchange = async evento => {
   const arquivo = evento.target.files[0];
   if (!arquivo) return;
