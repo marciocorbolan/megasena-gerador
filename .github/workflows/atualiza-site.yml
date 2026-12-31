@@ -1,0 +1,49 @@
+name: Atualiza o site
+
+on:
+  schedule:
+    - cron: '17 9 * * *' # todo dia às 6h17 de Brasília, depois do sorteio da noite anterior
+  push:
+    branches: [main]
+  pull_request: # só monta o site para conferência, sem publicar
+  workflow_dispatch: # botão "Run workflow", para atualizar na hora
+
+permissions:
+  contents: read
+
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixa os concursos novos
+        env:
+          EVENTO: ${{ github.event_name }}
+        # Em um push, a mudança no site é publicada mesmo sem resultados novos, com o CSV do repositório.
+        run: |
+          python3 baixar_historico.py || { [ "$EVENTO" = push ] && git checkout -- dados/megasena.csv; }
+      - name: Monta o site
+        run: |
+          mkdir -p site/dados
+          cp index.html site/
+          cp dados/megasena.csv site/dados/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  publicar:
+    if: github.event_name != 'pull_request'
+    needs: montar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency: pages
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    steps:
+      - id: publicacao
+        uses: actions/deploy-pages@v4
