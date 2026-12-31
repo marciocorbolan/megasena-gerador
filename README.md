@@ -76,6 +76,7 @@ concursos 1 a 3099 (até 15/12/2026), e não mudam ao rodar o script.
 | `baixar_historico.py` | Baixa os resultados |
 | `analisar.py` | Análise estatística |
 | `dados/megasena.csv` | Histórico: data, dezenas, ganhadores, prêmios e arrecadação |
+| `LICENSE` | Licença MIT |
 
 ## Limitações
 
@@ -83,6 +84,11 @@ concursos 1 a 3099 (até 15/12/2026), e não mudam ao rodar o script.
 - A popularidade é uma estimativa, feita a partir dos ganhadores da quadra e da arrecadação. A arrecadação não consta
   em cerca de um terço dos concursos, todos de até 2009, que ficam fora dessa conta.
 - A simulação usa um preço único para todos os concursos e prêmios sem correção pela inflação.
+
+## Licença
+
+O código está sob a [licença MIT](LICENSE). Ela não abrange os resultados em `dados/megasena.csv`, que são divulgados
+pela Caixa Econômica Federal.
 
 Projeto independente, sem vínculo com a Caixa Econômica Federal. Confira sempre os resultados e preços nos canais
 oficiais.
