@@ -27,7 +27,7 @@ h1 { font-size: 1.6rem; margin: 0; text-wrap: balance; }
 h2 { font-size: 1.2rem; margin: 0 0 4px; }
 section { background: var(--caixa); border: 1px solid var(--borda); border-radius: 8px; padding: 20px; margin-top: 20px; }
 p { margin: 4px 0 12px; text-wrap: pretty; }
-.grupo > p.suave, .grade > p.suave, #faixaNormal, #entenda p { text-align: justify; hyphens: auto; }
+.grupo > p.suave, #gerador > p.suave, #faixaNormal, #entenda p { text-align: justify; hyphens: auto; }
 .suave { color: var(--suave); font-size: .9rem; }
 .erro { color: light-dark(#b3261e, #ff9b92); }
 .campos { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
@@ -81,8 +81,15 @@ h3 { font-size: 1.05rem; margin: 20px 0 4px; }
 .modo input { margin: 5px 0 0; flex: none; accent-color: var(--verde); }
 .modo strong, .modo .suave { display: block; }
 #gerador h3 { margin-top: 20px; }
-#gerar { margin: 20px 0 8px; padding: 10px 28px; }
-#grupos { border-top: 1px solid var(--borda); padding-top: 16px; }
+#gerar { margin: 20px 0 12px; padding: 10px 28px; }
+#maisOpcoes summary, .jogo summary { padding: 8px 0; }
+.jogo summary { padding-bottom: 0; }
+#grupos { margin: 16px 0 4px; }
+.acoes { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.acoes p { margin: 0; }
+.listaJogos { margin: 12px 0; }
+#jogos > h3 { scroll-margin-top: 8px; }
+#grupos, #jogos > h3 { border-top: 1px solid var(--borda); padding-top: 16px; }
 #grupos:empty { display: none; }
 @media (max-width: 700px) {
   .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
@@ -90,6 +97,7 @@ h3 { font-size: 1.05rem; margin: 20px 0 4px; }
   .grade > .campo:has(.suave) { align-content: start; }
   .campo:has(#tamanhoGrupo), #datasPeriodo > * { grid-column: 1 / -1; }
   #modos { grid-template-columns: 1fr; gap: 8px; }
+  #gerar { width: 100%; }
   .modo:not(:has(:checked)) .suave { display: none; }
   .viraCartao thead { display: none; }
   .viraCartao, .viraCartao tbody { display: block; }
@@ -157,46 +165,50 @@ footer { margin-top: 24px; text-align: center; }
 </section>
 
 <section>
-  <details class="grupo" id="grupoJogos">
+  <details class="grupo" id="grupoJogos" open>
   <summary><h2>Gerar jogos</h2><span class="suave resumo">Cinco modos, com custo e chance</span></summary>
   <form id="gerador">
-    <h3>Escolha dos números</h3>
-    <div class="grade">
-      <div class="grade inteiro" id="modos" role="radiogroup" aria-label="Modo">
-        <label class="modo"><input type="radio" name="modo" value="mais" checked>
-          <span><strong>Mais sorteados</strong><span class="suave">Escolhe ao acaso só entre os números que mais saíram no período.</span></span></label>
-        <label class="modo"><input type="radio" name="modo" value="menos">
-          <span><strong>Menos sorteados</strong><span class="suave">Escolhe ao acaso só entre os números que menos saíram no período.</span></span></label>
-        <label class="modo"><input type="radio" name="modo" value="sorteados">
-          <span><strong>Mais e menos sorteados</strong><span class="suave">Mistura os dois grupos: você define quantos números vêm dos mais sorteados, e o resto vem dos menos sorteados.</span></span></label>
-        <label class="modo"><input type="radio" name="modo" value="apostados">
-          <span><strong>Menos apostados pelas pessoas</strong><span class="suave">Escolhe ao acaso só entre os números que menos gente joga, estimados com todo o histórico. Se ganhar, você tende a dividir o prêmio com menos gente.</span></span></label>
-        <label class="modo"><input type="radio" name="modo" value="aleatorio">
-          <span><strong>Aleatório puro</strong><span class="suave">Escolhe ao acaso entre todos os 60 números, como a Surpresinha da lotérica.</span></span></label>
-      </div>
-      <p class="suave inteiro">Nenhum modo aumenta a chance de acertar. O que aumenta é fazer mais jogos ou marcar mais números, e as duas coisas custam mais.</p>
-      <div class="solto"><p id="usoPeriodo" class="inteiro">Usa os sorteios de <span class="periodoAtual"></span>.
-        <a href="#grupoPeriodo" id="mudarPeriodo">Mudar período</a></p></div>
-      <label class="campo"><span>Escolher entre quantos números</span>
-        <input type="number" id="tamanhoGrupo" min="1" max="30" value="15" required aria-describedby="ajudaGrupo">
-        <span id="ajudaGrupo" class="suave"></span></label>
-    </div>
-    <h3>Jogos</h3>
     <div class="grade">
       <label class="campo"><span>Quantidade de jogos</span>
         <input type="number" id="qtdJogos" min="1" max="100" value="5" required></label>
       <label class="campo"><span>Números por jogo</span>
         <input type="number" id="tamanho" min="6" max="20" value="6" required></label>
+    </div>
+    <h3>Escolha dos números</h3>
+    <div class="grade" id="modos" role="radiogroup" aria-label="Modo">
+      <label class="modo"><input type="radio" name="modo" value="mais" checked>
+        <span><strong>Mais sorteados</strong><span class="suave">Escolhe ao acaso só entre os números que mais saíram no período.</span></span></label>
+      <label class="modo"><input type="radio" name="modo" value="menos">
+        <span><strong>Menos sorteados</strong><span class="suave">Escolhe ao acaso só entre os números que menos saíram no período.</span></span></label>
+      <label class="modo"><input type="radio" name="modo" value="sorteados">
+        <span><strong>Mais e menos sorteados</strong><span class="suave">Mistura os dois grupos: você define quantos números vêm dos mais sorteados, e o resto vem dos menos sorteados.</span></span></label>
+      <label class="modo"><input type="radio" name="modo" value="apostados">
+        <span><strong>Menos apostados pelas pessoas</strong><span class="suave">Escolhe ao acaso só entre os números que menos gente joga, estimados com todo o histórico. Se ganhar, você tende a dividir o prêmio com menos gente.</span></span></label>
+      <label class="modo"><input type="radio" name="modo" value="aleatorio">
+        <span><strong>Aleatório puro</strong><span class="suave">Escolhe ao acaso entre todos os 60 números, como a Surpresinha da lotérica.</span></span></label>
+    </div>
+    <div class="grade">
       <label class="campo"><span>Quantos dos mais sorteados</span>
         <input type="number" id="qtdMais" min="0" max="20" value="3" required aria-describedby="ajudaMais">
         <span id="ajudaMais" class="suave"></span></label>
-      <label class="campo"><span>Preço da aposta de 6 números (R$)</span>
-        <input type="number" id="precoGerador" min="0.01" step="0.01" value="6" required aria-describedby="ajudaPreco">
-        <span id="ajudaPreco" class="suave">Preço em dezembro de 2026. Mude se a Caixa reajustar.</span></label>
     </div>
     <button class="principal" id="gerar">Gerar jogos</button>
+    <p class="suave">Nenhum modo aumenta a chance de acertar. O que aumenta é fazer mais jogos ou marcar mais números, e as duas coisas custam mais.</p>
+    <div class="solto"><p id="usoPeriodo">Usa os sorteios de <span class="periodoAtual"></span>.
+      <a href="#grupoPeriodo" id="mudarPeriodo">Mudar período</a></p></div>
+    <details id="maisOpcoes">
+      <summary>Mais opções</summary>
+      <div class="grade">
+        <label class="campo"><span>Escolher entre quantos números</span>
+          <input type="number" id="tamanhoGrupo" min="1" max="30" value="15" required aria-describedby="ajudaGrupo">
+          <span id="ajudaGrupo" class="suave"></span></label>
+        <label class="campo"><span>Preço da aposta de 6 números (R$)</span>
+          <input type="number" id="precoGerador" min="0.01" step="0.01" value="6" required aria-describedby="ajudaPreco">
+          <span id="ajudaPreco" class="suave">Preço em dezembro de 2026. Mude se a Caixa reajustar.</span></label>
+      </div>
+      <p id="grupos" class="suave"></p>
+    </details>
   </form>
-  <p id="grupos" class="suave" style="margin-top:12px"></p>
   <div id="jogos" aria-live="polite"></div>
   </details>
 </section>
@@ -748,7 +760,7 @@ function gerarJogos(partes, qtdJogos) {
 function montarPartes(modo, tamanhoGrupo, tamanho, qtdMais) {
   if (modo === 'aleatorio') return [{ grupo: TODOS, quantidade: tamanho }];
   if (modo !== 'sorteados' && tamanho > tamanhoGrupo)
-    throw new Error(`O jogo pede ${tamanho} números, mas a escolha é entre só ${tamanhoGrupo}. Aumente "Escolher entre quantos números".`);
+    throw new Error(`O jogo pede ${tamanho} números, mas a escolha é entre só ${tamanhoGrupo}. Em "Mais opções", aumente "Escolher entre quantos números".`);
   if (modo === 'apostados') return [{ grupo: menosApostados(tamanhoGrupo), quantidade: tamanho }];
   const { mais, menos } = separarGrupos(concursos, tamanhoGrupo);
   if (modo === 'mais') return [{ grupo: mais, quantidade: tamanho }];
@@ -756,7 +768,7 @@ function montarPartes(modo, tamanhoGrupo, tamanho, qtdMais) {
   const qtdMenos = tamanho - qtdMais;
   if (qtdMenos < 0) throw new Error('"Quantos dos mais sorteados" não pode ser maior que "Números por jogo".');
   if (Math.max(qtdMais, qtdMenos) > tamanhoGrupo)
-    throw new Error(`O jogo pede ${qtdMais} dos mais e ${qtdMenos} dos menos sorteados, mas a escolha é entre ${tamanhoGrupo} de cada. Aumente "Escolher entre quantos números".`);
+    throw new Error(`O jogo pede ${qtdMais} dos mais e ${qtdMenos} dos menos sorteados, mas a escolha é entre ${tamanhoGrupo} de cada. Em "Mais opções", aumente "Escolher entre quantos números".`);
   return [{ grupo: mais, quantidade: qtdMais }, { grupo: menos, quantidade: qtdMenos }];
 }
 
@@ -779,6 +791,45 @@ function contarCombinacoes(jogos) {
   return total;
 }
 
+// Versão curta de analisarJogo para os cartões: a chance, igual em todos os jogos, fica no resumo.
+function resumirJogo(jogo) {
+  const caixa = criar('div', undefined, 'analise');
+  const { nivel, texto } = descreverPopularidade(jogo);
+  const linha = criar('p', 'Custo: ');
+  linha.append(criarCusto(combinar(jogo.length, 6)), ' · Popularidade ', criar('span', nivel, `nivel ${nivel}`));
+  const detalhes = criar('details');
+  detalhes.append(criar('summary', 'Ver detalhes'), criar('p', `Popularidade ${nivel}: ${texto}.`), criar('p', descreverHistorico(jogo)));
+  caixa.append(linha, ...alertasDePadrao(jogo).map(a => criar('p', `Atenção: ${a}`, 'alerta')), detalhes);
+  return caixa;
+}
+async function copiarTexto(texto) {
+  try {
+    await navigator.clipboard.writeText(texto);
+    return true;
+  } catch { // sem permissão ou navegador antigo
+    const area = criar('textarea', texto);
+    document.body.append(area);
+    area.select();
+    const copiou = document.execCommand('copy');
+    area.remove();
+    return copiou;
+  }
+}
+function criarBotaoCopiar(jogos) {
+  const botao = criar('button', jogos.length > 1 ? 'Copiar jogos' : 'Copiar jogo');
+  const rotulo = botao.textContent;
+  const texto = jogos.map((jogo, i) => `Jogo ${i + 1}: ${jogo.map(doisDigitos).join(' ')}`).join('\n');
+  botao.type = 'button';
+  botao.onclick = async () => {
+    botao.textContent = await copiarTexto(texto) ? 'Copiado!' : 'Não foi possível copiar';
+    setTimeout(() => { botao.textContent = rotulo; }, 2000);
+  };
+  return botao;
+}
+function rolarAte(elemento) {
+  const suave = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  elemento.scrollIntoView({ block: 'start', behavior: suave ? 'smooth' : 'auto' });
+}
 function descreverTotal(jogos) {
   const total = contarCombinacoes(jogos);
   const custo = criar('p', 'Custo total: ');
@@ -786,7 +837,10 @@ function descreverTotal(jogos) {
   const chance = criar('p', 'Chance de acertar a sena com ' + (jogos.length > 1 ? `os ${jogos.length} jogos juntos: ` : 'este jogo: '));
   chance.append(criar('strong', `1 em ${numeroBr(Math.round(COMBINACOES / total))}`),
     ` (${numeroBr(total)} ${total > 1 ? 'combinações diferentes' : 'combinação'} em ${numeroBr(COMBINACOES)}).`);
-  return [custo, chance];
+  const cada = criar('p', `Chance de ${jogos.length > 1 ? 'cada' : 'um'} jogo: ${descreverChances(jogos[0].length)}.`);
+  const linha = criar('div', undefined, 'acoes');
+  linha.append(custo, criarBotaoCopiar(jogos));
+  return [linha, chance, cada];
 }
 
 $('gerador').onsubmit = evento => {
@@ -800,9 +854,8 @@ $('gerador').onsubmit = evento => {
     const mais = modo === 'sorteados' || modo === 'mais' ? partes[0].grupo : [];
     const avisos = descreverTotal(jogos);
     if (jogos.length < qtdJogos)
-      avisos.push(criar('p', `Só foi possível montar ${jogos.length} ${jogos.length > 1 ? 'jogos diferentes' : 'jogo'} com essas opções. Para ter mais, aumente "Escolher entre quantos números".`));
+      avisos.push(criar('p', `Só foi possível montar ${jogos.length} ${jogos.length > 1 ? 'jogos diferentes' : 'jogo'} com essas opções. Para ter mais, abra "Mais opções" e aumente "Escolher entre quantos números".`));
     if (modo === 'sorteados') avisos.push(criar('p', 'Bola verde: número dos mais sorteados. Bola vazia: número dos menos sorteados.', 'suave'));
-    avisos.push(criar('p', DICA_POPULARIDADE, 'suave'));
     const lista = criar('div', undefined, 'listaJogos');
     lista.append(...jogos.map((jogo, i) => {
       const cartao = criar('article', undefined, 'jogo');
@@ -813,16 +866,20 @@ $('gerador').onsubmit = evento => {
       topo.append(criar('strong', `Jogo ${i + 1}`), botao);
       const bolas = criar('div', undefined, 'bolas');
       bolas.append(...jogo.map(n => criar('span', doisDigitos(n), mais.includes(n) ? 'bola mais' : 'bola')));
-      cartao.append(topo, bolas, analisarJogo(jogo));
+      cartao.append(topo, bolas, resumirJogo(jogo));
       return cartao;
     }));
     const titulo = criar('h3', jogos.length > 1 ? `${jogos.length} jogos gerados` : 'Jogo gerado');
-    $('jogos').replaceChildren(titulo, ...avisos, lista);
+    $('jogos').replaceChildren(titulo, ...avisos, lista, criar('p', DICA_POPULARIDADE, 'suave'));
+    rolarAte(titulo);
   } catch (erro) {
     mostrarErro($('jogos'), erro.message);
+    $('jogos').scrollIntoView({ block: 'nearest' });
   }
 };
 $('modos').onchange = trocarModo;
+// Um campo inválido dentro de "Mais opções" fechado bloquearia o envio sem mostrar o motivo.
+$('maisOpcoes').addEventListener('invalid', () => { $('maisOpcoes').open = true; }, true);
 $('mudarPeriodo').onclick = () => { $('grupoPeriodo').open = true; };
 $('tamanhoGrupo').oninput = mostrarGrupos;
 $('precoGerador').oninput = () => mudarPreco($('precoGerador'));
